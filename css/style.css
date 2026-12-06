@@ -1,0 +1,169 @@
+@font-face { font-family: "BHS"; src: url("../fonts/BlackHanSans-Regular.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Teko"; src: url("../fonts/Teko-VF.ttf") format("truetype"); font-weight: 300 700; font-display: block; }
+@font-face { font-family: "NotoKR"; src: local("Noto Sans KR"), local("NotoSansKR-VF"); font-weight: 100 900; font-display: block; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+/* 아이패드·폰: 두 번 눌러 확대·글자 선택·당겨서 새로고침·누를 때 회색 번쩍임 없음 */
+html, body { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+body { font-family: "NotoKR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+body.hidecursor { cursor: none; }
+
+#stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #000; }
+#stage > * { position: absolute; }
+#bg { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+#dim { inset: 0; background: #000; opacity: 0; }
+#lane { left: 0; }
+#songview, #machine { left: 0; top: 0; width: 100%; height: 100%; }
+#songview > *, #machine > * { position: absolute; }
+
+/* 실시간 점수 (정밀채점 창 느낌) */
+#livescore { display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, rgba(40,90,230,.88), rgba(10,30,110,.88));
+  border: 2px solid rgba(160,210,255,.85); border-radius: 10px; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+#livescore .lbl { font-weight: 700; letter-spacing: -.02em; }
+#livescore .num { font-family: "Teko", sans-serif; font-weight: 700; color: #6ff3ff; line-height: 1; }
+
+/* 제목 카드 (곡 시작) */
+#titlecard { left: 0; top: 0; width: 100%; height: 100%; }
+#titlecard .card { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: linear-gradient(90deg, rgba(150,150,215,.62), rgba(110,150,225,.6) 45%, rgba(20,140,225,.72)); color: #fff; }
+#titlecard .t { font-weight: 500; line-height: 1.1; letter-spacing: -.01em; }
+#titlecard .sub, #titlecard .artist { color: rgba(255,255,255,.88); font-weight: 400; line-height: 1.25; }
+#titlecard .info { position: absolute; display: flex; color: #fff; white-space: nowrap; }
+#titlecard .info span { display: inline-flex; gap: .45em; border-bottom: 2px solid rgba(255,255,255,.55); padding-bottom: .35em; }
+#titlecard .info b { color: #F2D350; font-weight: 500; }
+#logo { display: flex; align-items: center; gap: .3em; color: #fff; font-weight: 800; letter-spacing: -.03em; text-shadow: 0 2px 6px rgba(0,0,0,.45); }
+#logo .mark { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: #ff6a1f; color: #fff; }
+
+/* 가사 */
+#lyrics { left: 0; top: 0; width: 100%; height: 100%; }
+.line { position: absolute; white-space: nowrap; }
+.line .kor { position: relative; display: inline-block; font-family: "BHS", sans-serif; line-height: 1; letter-spacing: .01em; }
+.line .kor .base { color: #fff; }
+.line .kor .fill { position: absolute; left: 0; top: 0; text-shadow: none !important; }
+.line .rom { display: block; font-family: "NotoKR", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-weight: 700; color: #fff; line-height: 1; white-space: pre; }
+.line.right { text-align: right; }
+#dots { display: flex; }
+#dots i { display: block; border-radius: 50%; }
+
+/* 점수 화면 */
+#scorescreen { left: 0; top: 0; width: 100%; height: 100%; opacity: 0; }
+#scorescreen > * { position: absolute; }
+#neon { left: 0; top: 0; }
+#scorescreen .band { left: 0; width: 100%; background: rgba(8,4,36,.5); }
+#scorescreen .glowline { height: 3px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(230,220,255,.95) 30%, rgba(255,255,255,.95)); box-shadow: 0 0 10px rgba(220,200,255,.9); }
+#scorescreen .tagline { color: rgba(255,255,255,.88); white-space: nowrap; display: flex; align-items: center; gap: .5em; }
+#scorescreen .tagline .nm { display: inline-flex; align-items: center; justify-content: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: #ff6a1f; color: #fff; font-weight: 800; }
+#scorescreen .ticker { background: rgba(0,0,0,.93); color: #fff; display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
+#scorescreen .msg { text-align: right; white-space: nowrap; }
+#scorescreen .msg .l1 { color: #f2f2f2; font-weight: 300; line-height: 1.12; letter-spacing: -.02em; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+#scorescreen .msg .l2 { color: #A6F23A; font-family: "BHS", sans-serif; line-height: 1.12; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+#scorescreen .num { white-space: nowrap; }
+#scorescreen .num span { position: absolute; right: 0; top: 0; font-family: "Teko", sans-serif; font-weight: 700; line-height: 1; letter-spacing: -.01em; }
+#scorescreen .num .stroke { color: transparent; -webkit-text-stroke: 0.06em #08154a; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); }
+#scorescreen .num .fill { background: linear-gradient(180deg, #8af8ff 0%, #2be6ff 45%, #12cff5 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#scorescreen .num .dots { background-image: radial-gradient(rgba(255,255,255,.55) 22%, transparent 26%); background-size: 9px 9px; -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .35; }
+
+/* 노래방 기계 화면 (선곡 줄·노래찾기·안내 상자) */
+#machine { pointer-events: none; font-family: "NotoKR", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; }
+#nowbar { background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(238,243,250,.82)); box-shadow: 0 2px 6px rgba(0,0,0,.18); white-space: nowrap; }
+#nowbar .lab { position: absolute; left: 0; top: 0; display: flex; justify-content: flex-end; align-items: flex-start; background: linear-gradient(180deg, #5b4f93, #4d4a8c); }
+#nowbar .lab .k { display: inline-flex; align-items: center; background: #3a3f8f; color: #fff; font-weight: 700; letter-spacing: -.02em; }
+#nowbar .lab .key { display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #444; font-weight: 400; }
+#nowbar .txt { position: absolute; display: flex; align-items: baseline; overflow: hidden; line-height: 1.1; }
+#nowbar .no { color: #4b55c4; font-weight: 400; letter-spacing: -.01em; }
+#nowbar .no .caret { color: #4b55c4; opacity: .8; }
+#nowbar .ti { color: #3a3a40; font-weight: 400; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; }
+#nowbar .ti.warn { color: #c0393b; }
+#nowbar .ar { color: #8f8fcf; font-weight: 400; letter-spacing: -.02em; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#nowbar .no { flex: none; }
+#nowbar .ti { flex: 0 1 auto; min-width: 3em; }
+#brand { display: flex; align-items: center; color: #fff; font-weight: 800; letter-spacing: -.03em; text-shadow: 0 1px 4px rgba(0,0,0,.45); }
+#brand.onbar { color: #8d93ad; text-shadow: 0 0 2px #fff, 0 1px 1px rgba(255,255,255,.9); }
+#brand .mark { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9a4a, #f05a14); color: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.3); }
+#queuechip { background: rgba(58,63,143,.9); color: #fff; font-weight: 700; }
+#popup { background: #f3f5f8; border: 2px solid #9aa3b5; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+#popup .hd { display: flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(180deg, #6b9be8, #3767c4 55%, #2c56ad); font-weight: 400; letter-spacing: -.02em; }
+#popup .bd { color: #555; text-align: center; line-height: 1.25; letter-spacing: -.02em; }
+#popup .chipline { margin-top: .6em; display: flex; justify-content: center; align-items: center; gap: .3em; }
+#machine kbd { display: inline-flex; align-items: center; font-family: inherit; font-weight: 500; background: #c4d8f3; color: #2e5ea8; border-radius: 5px; line-height: 1.2; }
+#machine kbd.red { background: #c0393b; color: #fff; padding: .05em .4em; border-radius: 4px; }
+#search .head { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; background: linear-gradient(180deg, #3f6fc0 0%, #26509f 45%, #1d3f86 100%); box-shadow: 0 3px 8px rgba(0,0,0,.3); }
+#search .head .icon { position: absolute; display: flex; justify-content: center; align-items: center; }
+#search .head .icon svg { width: 72%; height: auto; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+#search .head .ttl { color: #fff; font-weight: 700; letter-spacing: -.03em; text-shadow: 0 2px 3px rgba(0,0,0,.35); }
+#search .head .tab { display: inline-flex; align-items: center; background: #34375e; color: #fff; font-weight: 500; letter-spacing: -.03em; }
+#search .head .q { flex: 1; display: inline-flex; align-items: center; background: #34375e; color: #fff; font-weight: 500; }
+#search .head .q i { display: inline-flex; align-items: center; justify-content: center; font-style: normal; background: #fff; color: #3a6fd0; font-weight: 700; border-radius: 3px; }
+#search .head .q .qt { font-weight: 700; }
+#search .head .q .cur { font-weight: 300; opacity: .9; margin-left: -.15em; }
+#search .list { position: absolute; left: 0; right: 0; background: linear-gradient(180deg, rgba(232,240,248,.86), rgba(222,232,243,.82)); overflow: hidden; }
+#search .row { position: absolute; left: 0; right: 0; white-space: nowrap; }
+#search .row > span { position: absolute; top: 50%; transform: translateY(-50%); line-height: 1.15; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.02em; }
+#search .row .n { left: 0; text-align: right; color: #39406e; font-weight: 400; }
+#search .row .t { color: #2d2d33; font-weight: 400; }
+#search .row .a { color: #2d2d33; font-weight: 400; }
+#search .row.on { background: linear-gradient(180deg, #2f86e8 0%, #4aa0f0 55%, #8cc6ff 100%); }
+#search .row.on span { color: #fff; }
+#search .row.empty .t { color: #6a7290; }
+#search b.hit { font-weight: 700; color: #102a4a; -webkit-text-stroke: .045em #33c6f0; paint-order: stroke fill; }
+#search .row.on b.hit { color: #0d2244; }
+#search .foot { display: flex; align-items: center; color: #fff; font-weight: 500; letter-spacing: -.02em; background: linear-gradient(180deg, #4b8fdb, #3576c8 60%, #2c66b5); box-shadow: 0 3px 8px rgba(0,0,0,.3); white-space: nowrap; }
+#search .foot { position: absolute; left: -5px; right: 25px; gap: 1.2em; }
+#search .foot .sp { flex: 1; }
+#search .foot b { font-weight: 700; }
+#search { pointer-events: auto; }
+#search .row:not(.empty) { cursor: pointer; }
+#search .row:not(.on):not(.empty):hover { background: rgba(80,150,235,.16); }
+#search [data-act] { cursor: pointer; }
+#search kbd[data-act]:hover { background: #fff; }
+#searchInput { position: fixed; left: -9999px; top: 0; width: 10px; opacity: 0; }
+
+#popup { pointer-events: auto; }
+#popup .chipline { flex-wrap: wrap; gap: .3em 1.1em; }
+#popup .chipline [data-act] { display: inline-flex; align-items: center; gap: .3em; cursor: pointer; }
+#popup .chipline [data-act]:hover { color: #1d3f86; }
+#machine kbd.blue { background: #3767c4; color: #fff; padding: .05em .4em; border-radius: 4px; }
+#search .foot [data-act="page"] { cursor: pointer; }
+#search .foot [data-act="menu"] { display: inline-flex; align-items: center; margin-left: .6em; }
+
+/* 환경설정 화면 — .frame은 1920×1080 설계 단위 */
+#settings { left: 0; top: 0; width: 100%; height: 100%; pointer-events: auto; overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 70%, rgba(140,150,255,.22) 0 70px, transparent 72px),
+    radial-gradient(circle at 31% 58%, rgba(150,160,255,.16) 0 46px, transparent 48px),
+    radial-gradient(circle at 48% 80%, rgba(120,140,255,.18) 0 90px, transparent 92px),
+    radial-gradient(circle at 66% 22%, rgba(160,170,255,.14) 0 60px, transparent 62px),
+    radial-gradient(circle at 78% 64%, rgba(140,150,255,.2) 0 80px, transparent 82px),
+    radial-gradient(circle at 90% 30%, rgba(150,170,255,.15) 0 50px, transparent 52px),
+    radial-gradient(circle at 57% 45%, rgba(200,120,220,.12) 0 110px, transparent 112px),
+    radial-gradient(ellipse at 50% 40%, #3a3fa8 0%, #2a2d8c 45%, #1b1d63 100%); }
+#settings .frame { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; font-family: "NotoKR", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; color: #fff; }
+#settings .frame > * { position: absolute; }
+#settings .title { left: 90px; top: 45px; width: 1675px; height: 175px; background: linear-gradient(90deg, rgba(170,175,235,.42), rgba(150,160,230,.26)); padding: 18px 0 0 32px; }
+#settings .title .h { font-size: 78px; font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+#settings .title .en { font-size: 36px; font-weight: 300; margin-top: 14px; letter-spacing: -.01em; opacity: .92; }
+#settings .c0 { left: 125px; top: 246px; width: 515px; }
+#settings .c1 { left: 655px; top: 250px; width: 520px; }
+#settings .c2 { left: 1205px; top: 250px; width: 560px; }
+#settings .it { position: relative; height: 68px; display: flex; align-items: center; padding: 0 16px; font-size: 54px; font-weight: 500; letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; text-shadow: 0 2px 3px rgba(0,0,0,.35); }
+#settings .c2 .it { font-size: 50px; height: 66px; }
+#settings .it.path { background: linear-gradient(90deg, rgba(110,160,235,.85), rgba(110,160,235,.65)); color: #e9f0ff; }
+#settings .it.path::after { content: "▸"; position: absolute; right: 12px; font-size: 30px; color: #fff; }
+#settings .it.focus { background: #8fe6ff; color: #1a2a72; text-shadow: none; }
+#settings .it.cur { color: #8ff0ff; }
+#settings .it.focus.cur { color: #1a2a72; }
+#settings .it.off { color: rgba(255,255,255,.45); cursor: default; }
+#settings .note { font-size: 40px; color: rgba(225,232,255,.85); padding: 10px 16px; line-height: 1.3; white-space: normal; letter-spacing: -.02em; }
+#settings .meter { margin: 18px 16px; height: 34px; width: 480px; background: rgba(0,0,40,.45); border: 2px solid rgba(180,200,255,.6); border-radius: 4px; overflow: hidden; }
+#settings .meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #6ff3a0, #f2e35a 70%, #ff6a5a); }
+#settings .numv { font-size: 64px; font-weight: 700; padding: 6px 16px; color: #8ff0ff; }
+#settings .foot { left: 50px; top: 925px; width: 1700px; height: 100px; background: linear-gradient(90deg, rgba(170,175,235,.36), rgba(150,160,230,.24)); display: flex; align-items: center; justify-content: center; gap: 54px; font-size: 42px; font-weight: 500; letter-spacing: -.03em; }
+#settings .foot span { display: inline-flex; align-items: center; gap: 10px; }
+#settings .foot [data-act] { cursor: pointer; }
+#settings .foot kbd { font-size: 34px; padding: 2px 14px; }
+/* 겹침 순서: 노래찾기 < 환경설정 < 안내 상자 */
+#search { z-index: 1; }
+#settings { z-index: 2; }
+#popup { z-index: 3; }

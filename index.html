@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>에쁠노래방</title>
+<meta name="description" content="공부한 내용을 노래로 부르는 브라우저 노래방. 마이크로 부르면 음정 막대와 점수가 나와요.">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="에쁠노래방">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;500;700&display=block">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <video id="bg" muted loop playsinline preload="auto"></video>
+  <div id="dim"></div>
+  <div id="songview">
+  <canvas id="lane"></canvas>
+  <div id="livescore"><div class="lbl"></div><div class="num">00</div></div>
+
+  <div id="titlecard">
+    <div class="card"><div class="t"></div><div class="sub"></div><div class="artist"></div></div>
+    <div class="info"></div>
+  </div>
+  <div id="logo"><span class="mark">♪</span><span class="name"></span></div>
+
+  <div id="lyrics"></div>
+  <div id="dots"><i></i><i></i><i></i><i></i></div>
+
+  <div id="scorescreen">
+    <canvas id="neon"></canvas>
+    <div class="band"></div>
+    <div class="glowline"></div>
+    <div class="tagline"><span class="tg"></span><span class="nm"></span></div>
+    <div class="ticker"><span></span></div>
+    <div class="msg"><div class="l1"></div><div class="l2"></div></div>
+    <div class="num"><span class="stroke">100</span><span class="fill">100</span><span class="dots">100</span></div>
+  </div>
+  </div>
+
+  <!-- 노래방 기계 화면 (선곡·현재곡·예약·노래 찾기) -->
+  <div id="machine">
+    <div id="nowbar"><div class="lab"><span class="k"></span><span class="key"></span></div><div class="txt"><span class="no"></span><span class="ti"></span><span class="ar"></span></div></div>
+    <div id="brand"><span class="mark">♪</span><span class="name"></span></div>
+    <div id="queuechip"></div>
+    <div id="popup"><div class="hd"></div><div class="bd"></div></div>
+    <div id="settings"><div class="frame">
+      <div class="title"><div class="h">환경설정</div><div class="en">SYSTEM CONFIGURATION</div></div>
+      <div class="c0"></div><div class="c1"></div><div class="c2"></div>
+      <div class="foot"><span><kbd>↑↓</kbd>항목 이동</span><span><kbd>Enter</kbd>선택</span><span data-act="back"><kbd class="red">취소</kbd>이전 화면</span><span data-act="close"><kbd>메뉴</kbd>닫기</span></div>
+    </div></div>
+    <div id="search">
+      <div class="head"><span class="icon"><svg viewBox="0 0 64 64"><defs><radialGradient id="lens" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#cfe7ff"/><stop offset="1" stop-color="#7fb4ea"/></radialGradient><linearGradient id="hdl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9eef7"/><stop offset="1" stop-color="#9aa8c4"/></linearGradient></defs><rect x="36" y="38" width="10" height="24" rx="4" transform="rotate(-45 41 50)" fill="url(#hdl)" stroke="#4a5d86" stroke-width="1.5"/><circle cx="26" cy="26" r="18" fill="url(#lens)" stroke="#f4f7fc" stroke-width="5"/><circle cx="26" cy="26" r="20.5" fill="none" stroke="#5a6f9a" stroke-width="1.2"/><path d="M15 21a12 12 0 0 1 9-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/></svg></span><span class="ttl">노래찾기</span><span class="tab">제목·가수</span><span class="tab">한국곡</span><span class="q"><span>한글</span><i>가</i><span class="qt"></span><span class="cur">|</span></span></div>
+      <div class="list"></div>
+      <div class="foot"><span data-act="page"><kbd>↑↓</kbd><span class="pg">줄 이동</span></span><span data-act="menu"><kbd>메뉴</kbd>환경설정</span><span class="sp"></span><span><kbd data-act="reserve">예약</kbd><kbd data-act="start">시작</kbd></span><span><kbd data-act="close">취소</kbd><b data-act="close">닫기</b></span></div>
+    </div>
+  </div>
+</div>
+<input id="searchInput" autocomplete="off" spellcheck="false">
+
+<!-- 조작 창 없음: 설정은 화면 안 '환경설정'(M), 녹음 파일은 이 숨은 입력으로 고른다 -->
+<input type="file" id="takeFile" accept="audio/*,video/webm" hidden>
+<span id="status" hidden></span>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

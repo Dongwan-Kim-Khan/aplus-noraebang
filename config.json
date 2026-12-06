@@ -1,0 +1,83 @@
+{
+ "appName": "에쁠노래방",
+ "tagline": "공부하는 즐거움",
+ "defaultSong": "love_ballad1",
+ "aspect": "auto",
+ "background": "assets/bg_default.mp4",
+ "backgroundDim": 0,
+ "lyrics": {
+  "sungColor": "#FFA3FF",
+  "altColor": "#FFEE4D",
+  "romanization": true,
+  "countdownDots": true,
+  "leadSeconds": 3.5
+ },
+ "pitchLane": {
+  "enabled": true,
+  "secondsVisible": 4.0,
+  "nowLine": 0.25,
+  "landscape": {
+   "top": 0.145,
+   "height": 0.21
+  },
+  "portrait": {
+   "top": 0.25,
+   "height": 0.16
+  }
+ },
+ "liveScore": {
+  "enabled": true,
+  "label": "실시간 점수"
+ },
+ "mic": {
+  "echoCancellation": true,
+  "noiseSuppression": false,
+  "autoGainControl": false,
+  "latency": 0.05
+ },
+ "guideVocalVolume": 0,
+ "scoring": {
+  "toleranceSemitones": 2.5,
+  "offCredit": 0.5,
+  "fullAt": 0.72,
+  "forceScore": null
+ },
+ "scoreScreen": {
+  "countupSeconds": 1.0,
+  "fanfare": "assets/fanfare.wav",
+  "messages": [
+   {
+    "min": 100,
+    "line1": "와우!",
+    "line2": "교수 하셔야겠는데요?",
+    "voice": "assets/ment_100.wav"
+   },
+   {
+    "min": 90,
+    "line1": "잘하시는군요!",
+    "line2": "조금만 더 외워 봐요",
+    "voice": null
+   },
+   {
+    "min": 0,
+    "line1": "노래 부르셨어요?",
+    "line2": "공부는 하셨죠?",
+    "voice": null
+   }
+  ],
+  "ticker": {
+   "enabled": true,
+   "text": "공부 시간 5분 추가되었습니다.",
+   "minScore": 100
+  }
+ },
+ "machine": {
+  "_": "노래방 기계 흐름: 대기 화면 → 곡 번호(또는 Tab 노래찾기) → Enter 시작 / + 예약 → 노래 → 점수 → 다음 예약곡 또는 대기",
+  "idleShowsList": true,
+  "idleBackground": "assets/bg_default.mp4",
+  "nowBarDuringSong": true,
+  "scoreHoldSeconds": 8,
+  "inputTimeoutSeconds": 10,
+  "introSeconds": 4
+ }
+}
