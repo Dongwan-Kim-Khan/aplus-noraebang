@@ -4,6 +4,8 @@ import { HOP, analyzeBuffer, segmentNotes, MicPitch } from "./pitch.js";
 import { Scorer, foldDistance } from "./score.js";
 import { romanizeLine } from "./romanize.js";
 import { layoutMachine, renderMachine } from "./machine.js";
+import { isMine, listMySongs, getMySong, deleteMySong, decodeParts } from "./mysongs.js";
+import { createMaker } from "./maker.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const qs = new URLSearchParams(location.search);
@@ -56,7 +58,9 @@ async function init() {
   // 곡 목록(번호·제목·가수): 각 곡 song.json에서
   CATALOG = (await Promise.all(songs.map(async (id) => {
     try { const j = await loadJSON(`songs/${id}/song.json`); return { id, no: String(j.number || ""), title: j.title, artist: j.artist || "", preview: j.preview ? `songs/${id}/${j.preview}` : null }; } catch (e) { return null; }
-  }))).filter(Boolean).sort((a, b) => Number(a.no) - Number(b.no));
+  }))).filter(Boolean);
+  try { for (const r of await listMySongs()) CATALOG.push(mineEntry(r)); } catch (e) { console.warn("내 노래를 못 읽음", e); }
+  sortCatalog();
   const songId = qs.get("song") || CFG.defaultSong;
   mode = qs.get("mode") || "live";
   const asp = qs.get("aspect") || CFG.aspect;
@@ -67,6 +71,19 @@ async function init() {
   setAspect(asp);
   if (take) { takeName = take; takeSong = takeSongOf(take); takeBuf = await loadAudio(take); await prepareTake(); }
   if (qs.has("offset")) { takeOffset = Number(qs.get("offset")); if (takeBuf) await prepareTake(); }
+  maker = createMaker({
+    ctx: () => audio.ctx,
+    nextNumber: nextMineNumber,
+    onSaved: (rec) => { // 저장한 곡을 목록에 넣고, 노래찾기에서 그 곡을 골라 둠(미리듣기 바로)
+      const e = mineEntry(rec);
+      CATALOG.push(e); sortCatalog();
+      openSearch();
+      M.search.sel = Math.max(0, searchRows().indexOf(e)); PV.touched = true;
+      popup("내 노래 추가", `${e.no} ${e.title}\n노래찾기에 넣었어요`, 2.5);
+    },
+    onClose: () => { if (!M.search && M.state === "idle") openSearch(); },
+  });
+  maker.layout(W, H, L.land);
   bindUI();
   if (MANUAL) {
     M.state = "song"; M.current = CATALOG.find((c) => c.id === songId) || { id: songId, no: String(SONG.number || ""), title: SONG.title, artist: SONG.artist };
@@ -74,10 +91,39 @@ async function init() {
   } else { goIdle(); requestAnimationFrame(loop); }
 }
 
+// 내 노래(이 기기에 저장한 곡) → 곡 목록 한 줄
+function mineEntry(r) { return { id: r.id, no: String(r.song.number), title: r.song.title, artist: r.song.artist || "", preview: r.preview ? URL.createObjectURL(r.preview) : null, mine: true }; }
+function sortCatalog() { CATALOG.sort((a, b) => Number(a.no) - Number(b.no)); }
+const nextMineNumber = () => String(Math.max(90000, ...CATALOG.filter((c) => c.mine).map((c) => Number(c.no))) + 1);
+let maker = null;
+function openMaker() {
+  if (M.state === "song") cancelSong();
+  ST.open = false; closeSearch(); stopPreview();
+  maker.open();
+}
+async function deleteMine(id) {
+  M.popup = null;
+  if (M.current?.id === id && M.state === "song") return popup("안내", "부르는 중인 곡은 지울 수 없어요", 2);
+  try { await deleteMySong(id); } catch (e) { return popup("지우지 못했어요", String(e.message || e), 3); }
+  const i = CATALOG.findIndex((c) => c.id === id);
+  if (i >= 0) { if (CATALOG[i].preview) URL.revokeObjectURL(CATALOG[i].preview); CATALOG.splice(i, 1); }
+  songCache.delete(id); PV.bufs.delete(id);
+  M.queue = M.queue.filter((q) => q.id !== id);
+  popup("내 노래 지우기", "지웠어요", 1.6);
+}
+
 // 곡 파일 읽기 + 원곡 보컬 음정 분석 (한 번 한 곡은 기억해 둠 → 번호를 다 누르면 미리 읽어서 시작이 바로 됨)
 function fetchSong(id) {
   if (songCache.has(id)) return songCache.get(id);
   const p = (async () => {
+    if (isMine(id)) { // 내 노래: 이 기기(IndexedDB)에서 — 반주 조각은 합쳐서, 음정은 저장할 때 분석해 둔 것
+      const rec = await getMySong(id);
+      if (!rec) throw new Error("내 노래를 찾을 수 없어요");
+      const mr = await decodeParts(audio.ctx, rec.mr, (k, n) => status(`곡 읽는 중 ${k + 1}/${n}`));
+      const vocal = rec.vocal ? await audio.ctx.decodeAudioData(await rec.vocal.arrayBuffer()) : null;
+      const song = { ...rec.song, mr: "", vocal: rec.vocal ? "vocal" : "", background: null, end: rec.song.end || mr.duration };
+      return { id, dir: `my/${id}/`, song, mr, vocal, notes: (rec.notes || []).map((n) => ({ ...n })) };
+    }
     const dir = `songs/${id}/`;
     const song = await loadJSON(dir + "song.json");
     const [mr, vocal] = await Promise.all([loadAudio(dir + song.mr), song.vocal ? loadAudio(dir + song.vocal) : null]);
@@ -283,6 +329,7 @@ function layout() {
 
   layoutScore();
   layoutMachine(W, H, CFG.appName);
+  maker?.layout(W, H, land);
 }
 
 const NUM_TOP = 0.099; // Teko 굵게: 글자 상자 윗변 → 숫자 윗선 (실측)
@@ -542,11 +589,11 @@ function render(t) {
 
   drawLane(t);
   $("#livescore .num").textContent = String(scorer.liveScore).padStart(2, "0");
-  const laneOn = t < end && !titleOn;
+  const laneOn = t < end && !titleOn && notes.length > 0; // 보컬 없이 넣은 내 노래: 음정 막대·점수 없음
   $("#livescore").style.visibility = laneOn ? "visible" : "hidden";
   $("#lane").style.visibility = laneOn ? "visible" : "hidden";
 
-  renderScore(t - end);
+  renderScore(notes.length ? t - end : -1);
 }
 
 function drawLane(t) {
@@ -763,7 +810,7 @@ function loop() {
     const t = songTime();
     micStep(t);
     render(t);
-    if (audio.playing && !audio.paused && t > SONG.end + CFG.machine.scoreHoldSeconds) finishSong();
+    if (audio.playing && !audio.paused && t > SONG.end + (notes.length ? CFG.machine.scoreHoldSeconds : 0.8)) finishSong();
   }
   $("#songview").style.display = M.state === "song" ? "" : "none"; // visibility는 안의 visible이 이겨서 display로
   renderMachine(machineView(now));
@@ -893,6 +940,8 @@ function pausePopup() {
   return { head: "일시정지", body: "", pause: true, until: 0, chips };
 }
 function popupAct(act) {
+  if (act.startsWith("del:")) return deleteMine(act.slice(4));
+  if (act === "dismiss") { M.popup = null; return; }
   if (act === "resume") { if (audio.paused) togglePause(); }
   else if (act === "chorus") jumpChorus();
   else if (act === "interlude") jumpInterlude();
@@ -926,6 +975,13 @@ function settingsModel() {
       { name: "녹음 밀기", num: { get: () => takeOffset, step: 0.01, set: async (x) => { takeOffset = x; if (takeBuf) await prepareTake(); } },
         hint: "↑↓ 0.01초, Enter 적용 — 녹음이 반주보다 늦으면 −" },
       { name: "녹음 소리", values: () => ["켜기", "끄기"], get: () => (takeAudible ? "켜기" : "끄기"), set: (v) => { takeAudible = v === "켜기"; } },
+    ] },
+    { name: "내 노래", items: [
+      { name: "노래 추가", action: openMaker, note: () => "곡 파일(Flow Music 스템 zip, 반주·보컬, 원곡)과 가사로 내 노래를 만들어요. 이 기기 브라우저에만 저장돼요 (Enter)" },
+      { name: "내 노래 지우기", values: () => { const m = CATALOG.filter((c) => c.mine); return m.length ? ["지울 곡 고르기", ...m.map((c) => short(`${c.no} ${c.title}`, 26))] : ["넣은 곡이 없어요"]; },
+        get: () => (CATALOG.some((c) => c.mine) ? "지울 곡 고르기" : "넣은 곡이 없어요"),
+        set: (v, i) => { if (!i) return; const c = CATALOG.filter((x) => x.mine)[i - 1]; if (!c) return;
+          M.popup = { head: "내 노래 지우기", body: `${c.no} ${c.title}\n이 기기에서 지울까요?`, until: 0, confirm: `del:${c.id}`, chips: [["지우기", "", `del:${c.id}`, "red"], ["취소", "", "dismiss"]] }; } },
     ] },
   ];
 }
@@ -1068,7 +1124,7 @@ function bindUI() {
   });
   // 빈 화면 누르기: 대기 화면이면 노래찾기, 부르는 중이면 일시정지, 점수 화면이면 넘기기
   $("#stage").addEventListener("click", () => {
-    if (ST.open) return;
+    if (ST.open || maker.isOpen()) return;
     if (M.state === "idle" && !M.search) return openSearch();
     if (M.state === "song") { if (songTime() > SONG.end) finishSong(); else togglePause(); }
   });
@@ -1084,6 +1140,11 @@ function bindUI() {
   si.addEventListener("input", () => { if (M.search) { M.search.query = si.value; M.search.sel = 0; } });
   const isMenuKey = (e) => e.key === "m" || e.key === "M" || e.key === "F2" || e.key === "ContextMenu" || e.key === "ㅡ";
   addEventListener("keydown", (e) => {
+    if (maker.isOpen()) return; // 노래 추가 화면은 자기 키를 씀(글자 입력·Space 누르고 있기)
+    if (M.popup?.confirm) { // '지울까요?' 상자: Enter 예, Esc 아니오
+      if (e.key === "Enter") { e.preventDefault(); popupAct(M.popup.confirm); return; }
+      if (e.key === "Escape" || e.key === "Backspace") { e.preventDefault(); M.popup = null; return; }
+    }
     if (e.key === "f" || e.key === "F" || e.key === "ㄹ") { if (!(M.search && document.activeElement === si)) { e.preventDefault(); fsEl() ? fsExit() : fsReq(); return; } }
     // 환경설정
     if (ST.open) {
@@ -1139,6 +1200,8 @@ window.karaoke = {
   key: (k) => dispatchEvent(new KeyboardEvent("keydown", { key: k, code: k === " " ? "Space" : "" })),
   get time() { return songTime(); },
   get ctx() { return audio.ctx; },
+  get maker() { return maker && maker.state; },
+  get catalog() { return CATALOG.map((c) => ({ id: c.id, no: c.no, title: c.title, mine: !!c.mine })); },
   get preview() { return { want: PV.want, id: PV.id, playing: !!PV.node, blocked: PV.blocked, ctx: audio.ctx?.state }; },
   get countdown() { const c = $("#count"); return c.style.visibility === "visible" ? c.textContent : ""; },
   get choruses() { return chorusStarts(); },

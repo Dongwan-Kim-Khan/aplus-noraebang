@@ -171,3 +171,39 @@ body.hidecursor { cursor: none; }
 #search { z-index: 1; }
 #settings { z-index: 2; }
 #popup { z-index: 3; }
+
+/* 노래 추가 (환경설정 → 내 노래) — 안내 상자와 같은 파랑 머리 + 흰 몸 */
+#maker { z-index: 4; visibility: hidden; pointer-events: auto; display: flex; flex-direction: column; background: #f3f5f8; border: 2px solid #9aa3b5; box-shadow: 0 8px 28px rgba(0,0,0,.45); color: #2d2d33; letter-spacing: -.02em; }
+#maker .hd { flex: none; height: 2.3em; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.35em; background: linear-gradient(180deg, #6b9be8, #3767c4 55%, #2c56ad); }
+#maker .bd { flex: 1; min-height: 0; padding: .9em 1.3em .6em; display: flex; flex-direction: column; }
+#maker .bd > div { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .55em; }
+#maker .row { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; }
+#maker .n { display: inline-flex; align-items: center; justify-content: center; width: 1.4em; height: 1.4em; border-radius: 50%; background: #3767c4; color: #fff; font-size: .8em; font-weight: 700; }
+#maker .lb { font-weight: 700; color: #39406e; min-width: 4.6em; }
+#maker .hint { color: #6a7290; font-size: .72em; line-height: 1.35; }
+#maker .row .hint { flex: 1; min-width: 12em; }
+#maker input, #maker textarea { font: inherit; font-size: .9em; color: #222; background: #fff; border: 2px solid #9aa3b5; border-radius: .3em; padding: .3em .5em; -webkit-user-select: text; user-select: text; outline: none; }
+#maker input:focus, #maker textarea:focus { border-color: #3767c4; }
+#maker .row input { flex: 1; min-width: 8em; }
+#maker textarea { flex: 1; min-height: 4em; resize: none; line-height: 1.4; }
+#maker .files { display: flex; flex-direction: column; gap: .25em; padding-left: 2em; font-size: .85em; }
+#maker .files .f { display: flex; align-items: center; gap: .5em; }
+#maker .files .empty { color: #8a93a6; }
+#maker .role { display: inline-block; min-width: 3.4em; text-align: center; padding: .05em .4em; border-radius: .25em; cursor: pointer; color: #fff; font-weight: 500; }
+#maker .role.mr { background: #3767c4; } #maker .role.vocal { background: #d0368a; } #maker .role.skip { background: #9aa3b5; }
+#maker .msg { color: #c0392b; font-size: .8em; min-height: 1.2em; }
+#maker .ft { flex: none; display: flex; justify-content: flex-end; gap: .6em; padding: .6em 1.3em .8em; border-top: 1px solid #d5dae3; }
+#maker button { font: inherit; font-size: .9em; padding: .35em 1.1em; border: 0; border-radius: .3em; color: #fff; background: linear-gradient(180deg, #5b90e6, #2c56ad); cursor: pointer; }
+#maker button.gray { background: #8a93a6; }
+#maker .sync { align-items: stretch; }
+#maker .sync .top { display: flex; justify-content: space-between; color: #39406e; font-weight: 700; }
+#maker .sync .bar { height: .35em; background: #d5dae3; border-radius: .2em; overflow: hidden; }
+#maker .sync .bar i { display: block; height: 100%; width: 0; background: #3767c4; }
+#maker .sync .prev, #maker .sync .nxt { color: #8a93a6; font-size: .9em; min-height: 1.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#maker .sync .cur { font-family: "BHS", sans-serif; font-size: 2.1em; line-height: 1.25; min-height: 1.25em; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#maker .sync .cur.on { color: #e85bd8; }
+#maker .sync .hold { flex: 1; min-height: 3em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3em; text-align: center; border: 3px dashed #7fa3e0; border-radius: .6em; background: #e7eefb; color: #2c56ad; font-weight: 700; cursor: pointer; touch-action: none; }
+#maker .sync .hold small { font-weight: 400; color: #6a7290; font-size: .7em; }
+#maker .sync .hold.on { background: #ffd6f7; border-color: #e85bd8; color: #a02a90; }
+#maker .done p { margin: 0 0 .4em; line-height: 1.5; }
+
