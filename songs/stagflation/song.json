@@ -2,564 +2,564 @@
  "lyricOffset": 0.0,
  "lines": [
   {
-   "start": 11.65,
-   "end": 16.9,
+   "start": 10.22,
+   "end": 14.57,
    "words": [
     {
      "text": "너",
-     "start": 11.65,
-     "end": 11.85
+     "start": 10.22,
+     "end": 10.95
     },
     {
      "text": "없는",
-     "start": 11.9,
-     "end": 12.63
+     "start": 10.95,
+     "end": 11.67
     },
     {
      "text": "하루는",
-     "start": 12.63,
-     "end": 13.97
+     "start": 11.67,
+     "end": 12.65
     },
     {
      "text": "경기",
-     "start": 13.97,
-     "end": 14.75
+     "start": 12.65,
+     "end": 13.27
     },
     {
      "text": "침체",
-     "start": 16.68,
-     "end": 16.9
+     "start": 14.38,
+     "end": 14.57
     }
    ],
    "part": "verse",
    "sec": 0
   },
   {
-   "start": 21.65,
-   "end": 26.51,
+   "start": 14.63,
+   "end": 18.18,
    "words": [
     {
      "text": "웃음은",
-     "start": 21.65,
-     "end": 22.31
+     "start": 14.63,
+     "end": 15.73
     },
     {
      "text": "줄고",
-     "start": 22.31,
-     "end": 23.21
+     "start": 15.73,
+     "end": 16.27
     },
     {
      "text": "한숨만",
-     "start": 23.21,
-     "end": 24.79
+     "start": 16.69,
+     "end": 17.73
     },
     {
      "text": "늘어",
-     "start": 25.83,
-     "end": 26.51
+     "start": 17.73,
+     "end": 18.18
     }
    ],
    "part": "verse",
    "sec": 0
   },
   {
-   "start": 30.89,
-   "end": 37.24,
+   "start": 19.57,
+   "end": 23.92,
    "words": [
     {
      "text": "텅",
-     "start": 30.89,
-     "end": 31.19
+     "start": 19.57,
+     "end": 19.87
     },
     {
      "text": "빈",
-     "start": 31.19,
-     "end": 31.8
+     "start": 19.87,
+     "end": 20.19
     },
     {
      "text": "방에",
-     "start": 31.8,
-     "end": 32.72
+     "start": 20.19,
+     "end": 21.39
     },
     {
      "text": "혼자",
-     "start": 32.72,
-     "end": 33.28
+     "start": 21.39,
+     "end": 21.91
     },
     {
      "text": "남은",
-     "start": 35.33,
-     "end": 35.7
+     "start": 21.91,
+     "end": 22.49
     },
     {
      "text": "나",
-     "start": 35.7,
-     "end": 37.24
+     "start": 22.49,
+     "end": 23.92
     }
    ],
    "part": "verse",
    "sec": 0
   },
   {
-   "start": 38.37,
-   "end": 45.81,
+   "start": 23.93,
+   "end": 29.5,
    "words": [
     {
      "text": "일자리",
-     "start": 38.37,
-     "end": 41.43
+     "start": 23.93,
+     "end": 24.99
     },
     {
      "text": "잃은",
-     "start": 41.43,
-     "end": 42.29
+     "start": 24.99,
+     "end": 26.01
     },
     {
      "text": "사람처럼",
-     "start": 42.29,
-     "end": 43.49
+     "start": 26.01,
+     "end": 27.15
     },
     {
      "text": "멍해",
-     "start": 44.91,
-     "end": 45.81
+     "start": 27.15,
+     "end": 29.5
     }
    ],
    "part": "verse",
    "sec": 0
   },
   {
-   "start": 47.96,
-   "end": 52.21,
+   "start": 29.74,
+   "end": 33.87,
    "words": [
     {
      "text": "물가는",
-     "start": 47.96,
-     "end": 48.99
+     "start": 29.74,
+     "end": 30.65
     },
     {
      "text": "오르고",
-     "start": 48.99,
-     "end": 50.05
+     "start": 30.65,
+     "end": 31.67
     },
     {
      "text": "넌",
-     "start": 50.05,
-     "end": 50.65
+     "start": 31.67,
+     "end": 32.21
     },
     {
      "text": "떠나가고",
-     "start": 50.65,
-     "end": 52.21
+     "start": 32.21,
+     "end": 33.87
     }
    ],
    "part": "chorus",
    "sec": 1
   },
   {
-   "start": 52.21,
-   "end": 56.65,
+   "start": 33.87,
+   "end": 38.24,
    "words": [
     {
      "text": "내",
-     "start": 52.21,
-     "end": 52.95
+     "start": 33.87,
+     "end": 34.19
     },
     {
      "text": "마음은",
-     "start": 52.95,
-     "end": 53.89
+     "start": 34.19,
+     "end": 35.07
     },
     {
      "text": "불황인데",
-     "start": 53.89,
-     "end": 55.01
+     "start": 35.07,
+     "end": 36.17
     },
     {
      "text": "눈물은",
-     "start": 55.01,
-     "end": 55.81
+     "start": 36.17,
+     "end": 37.25
     },
     {
      "text": "인플레",
-     "start": 55.81,
-     "end": 56.65
+     "start": 37.25,
+     "end": 38.24
     }
    ],
    "part": "chorus",
    "sec": 1
   },
   {
-   "start": 56.65,
-   "end": 61.51,
+   "start": 38.33,
+   "end": 43.11,
    "words": [
     {
      "text": "최악의",
-     "start": 56.65,
-     "end": 58.73
+     "start": 38.33,
+     "end": 39.85
     },
     {
      "text": "조합",
-     "start": 58.73,
-     "end": 59.71
+     "start": 39.85,
+     "end": 40.61
     },
     {
      "text": "스태그플레이션",
-     "start": 59.71,
-     "end": 61.51
+     "start": 40.61,
+     "end": 43.11
     }
    ],
    "part": "chorus",
    "sec": 1
   },
   {
-   "start": 61.51,
-   "end": 66.23,
+   "start": 43.11,
+   "end": 48.83,
    "words": [
     {
      "text": "어떤",
-     "start": 61.51,
-     "end": 62.83
+     "start": 43.11,
+     "end": 43.93
     },
     {
      "text": "정책도",
-     "start": 62.83,
-     "end": 63.93
+     "start": 43.93,
+     "end": 46.67
     },
     {
      "text": "날",
-     "start": 63.93,
-     "end": 64.67
+     "start": 46.67,
+     "end": 46.95
     },
     {
      "text": "살릴",
-     "start": 64.67,
-     "end": 65.31
+     "start": 46.95,
+     "end": 47.95
     },
     {
      "text": "수",
-     "start": 65.31,
-     "end": 65.63
+     "start": 47.95,
+     "end": 48.63
     },
     {
      "text": "없어",
-     "start": 65.63,
-     "end": 66.23
+     "start": 48.63,
+     "end": 48.83
     }
    ],
    "part": "chorus",
    "sec": 1
   },
   {
-   "start": 67.05,
-   "end": 70.75,
+   "start": 48.83,
+   "end": 52.79,
    "words": [
     {
      "text": "금리를",
-     "start": 67.05,
-     "end": 67.75
+     "start": 48.83,
+     "end": 49.61
     },
     {
      "text": "올리면",
-     "start": 67.75,
-     "end": 68.51
+     "start": 49.61,
+     "end": 50.83
     },
     {
      "text": "내가",
-     "start": 68.51,
-     "end": 69.87
+     "start": 50.83,
+     "end": 51.31
     },
     {
      "text": "더",
-     "start": 69.87,
-     "end": 70.13
+     "start": 51.31,
+     "end": 51.71
     },
     {
      "text": "무너지고",
-     "start": 70.13,
-     "end": 70.75
+     "start": 51.71,
+     "end": 52.79
     }
    ],
    "part": "verse",
    "sec": 2
   },
   {
-   "start": 70.75,
-   "end": 75.57,
+   "start": 53.69,
+   "end": 58.23,
    "words": [
     {
      "text": "돈을",
-     "start": 70.75,
-     "end": 72.49
+     "start": 53.69,
+     "end": 54.39
     },
     {
      "text": "풀면",
-     "start": 72.49,
-     "end": 73.27
+     "start": 54.39,
+     "end": 55.41
     },
     {
      "text": "눈물값만",
-     "start": 73.27,
-     "end": 75.23
+     "start": 55.41,
+     "end": 56.65
     },
     {
      "text": "올라",
-     "start": 75.23,
-     "end": 75.57
+     "start": 56.65,
+     "end": 58.23
     }
    ],
    "part": "verse",
    "sec": 2
   },
   {
-   "start": 75.57,
-   "end": 80.65,
+   "start": 58.23,
+   "end": 62.55,
    "words": [
     {
      "text": "둘",
-     "start": 75.57,
-     "end": 75.911
+     "start": 58.23,
+     "end": 58.73
     },
     {
      "text": "중",
-     "start": 75.911,
-     "end": 76.253
+     "start": 58.73,
+     "end": 59.03
     },
     {
      "text": "하나도",
-     "start": 76.594,
-     "end": 78.13
+     "start": 59.03,
+     "end": 60.41
     },
     {
      "text": "고를",
-     "start": 78.13,
-     "end": 79.57
+     "start": 60.41,
+     "end": 61.05
     },
     {
      "text": "수",
-     "start": 79.57,
-     "end": 79.79
+     "start": 61.05,
+     "end": 61.43
     },
     {
      "text": "없는",
-     "start": 79.79,
-     "end": 80.13
+     "start": 61.43,
+     "end": 61.71
     },
     {
      "text": "밤",
-     "start": 80.13,
-     "end": 80.65
+     "start": 61.71,
+     "end": 62.55
     }
    ],
    "part": "verse",
    "sec": 2
   },
   {
-   "start": 81.5,
-   "end": 85.57,
+   "start": 62.55,
+   "end": 67.37,
    "words": [
     {
      "text": "이게",
-     "start": 81.5,
-     "end": 81.795
+     "start": 62.55,
+     "end": 63.21
     },
     {
      "text": "다",
-     "start": 81.893,
-     "end": 82.09
+     "start": 63.21,
+     "end": 63.57
     },
     {
      "text": "너라는",
-     "start": 82.09,
-     "end": 83.43
+     "start": 63.57,
+     "end": 64.68
     },
     {
      "text": "공급",
-     "start": 84.02,
-     "end": 84.471
+     "start": 64.76,
+     "end": 65.37
     },
     {
      "text": "충격",
-     "start": 84.471,
-     "end": 84.857
+     "start": 65.37,
+     "end": 65.97
     },
     {
      "text": "때문",
-     "start": 85.05,
-     "end": 85.57
+     "start": 65.97,
+     "end": 67.37
     }
    ],
    "part": "verse",
    "sec": 2
   },
   {
-   "start": 86.35,
-   "end": 90.67,
+   "start": 67.37,
+   "end": 72.01,
    "words": [
     {
      "text": "물가는",
-     "start": 86.35,
-     "end": 87.361
+     "start": 67.37,
+     "end": 68.79
     },
     {
      "text": "오르고",
-     "start": 87.65,
-     "end": 88.33
+     "start": 68.79,
+     "end": 69.91
     },
     {
      "text": "넌",
-     "start": 88.33,
-     "end": 89.07
+     "start": 69.91,
+     "end": 70.39
     },
     {
      "text": "떠나가고",
-     "start": 89.07,
-     "end": 90.67
+     "start": 70.39,
+     "end": 72.01
     }
    ],
    "part": "chorus",
    "sec": 3
   },
   {
-   "start": 90.67,
-   "end": 94.89,
+   "start": 72.01,
+   "end": 76.55,
    "words": [
     {
      "text": "내",
-     "start": 90.67,
-     "end": 91.35
+     "start": 72.01,
+     "end": 72.35
     },
     {
      "text": "마음은",
-     "start": 91.35,
-     "end": 92.35
+     "start": 72.35,
+     "end": 73.21
     },
     {
      "text": "불황인데",
-     "start": 92.35,
-     "end": 93.39
+     "start": 73.21,
+     "end": 74.33
     },
     {
      "text": "눈물은",
-     "start": 93.53,
-     "end": 94.23
+     "start": 74.33,
+     "end": 75.37
     },
     {
      "text": "인플레",
-     "start": 94.23,
-     "end": 94.89
+     "start": 75.37,
+     "end": 76.55
     }
    ],
    "part": "chorus",
    "sec": 3
   },
   {
-   "start": 95.11,
-   "end": 99.79,
+   "start": 76.63,
+   "end": 81.05,
    "words": [
     {
      "text": "최악의",
-     "start": 95.11,
-     "end": 97.13
+     "start": 76.63,
+     "end": 77.99
     },
     {
      "text": "조합",
-     "start": 97.13,
-     "end": 97.757
+     "start": 77.99,
+     "end": 78.75
     },
     {
      "text": "스태그플레이션",
-     "start": 98.07,
-     "end": 99.79
+     "start": 79.09,
+     "end": 81.05
     }
    ],
    "part": "chorus",
    "sec": 3
   },
   {
-   "start": 100.47,
-   "end": 104.55,
+   "start": 81.05,
+   "end": 88.31,
    "words": [
     {
      "text": "어떤",
-     "start": 100.47,
-     "end": 101.17
+     "start": 81.05,
+     "end": 82.05
     },
     {
      "text": "정책도",
-     "start": 101.17,
-     "end": 102.39
+     "start": 82.05,
+     "end": 83.79
     },
     {
      "text": "날",
-     "start": 102.39,
-     "end": 103.09
+     "start": 83.79,
+     "end": 83.9
     },
     {
      "text": "살릴",
-     "start": 103.09,
-     "end": 103.73
+     "start": 84.01,
+     "end": 84.99
     },
     {
      "text": "수",
-     "start": 103.73,
-     "end": 104.01
+     "start": 84.99,
+     "end": 85.75
     },
     {
      "text": "없어",
-     "start": 104.01,
-     "end": 104.55
+     "start": 85.75,
+     "end": 88.31
     }
    ],
    "part": "chorus",
    "sec": 3
   },
   {
-   "start": 105.31,
-   "end": 107.774,
+   "start": 97.59,
+   "end": 98.84,
    "words": [
     {
      "text": "돌아와",
-     "start": 105.31,
-     "end": 106.33
+     "start": 97.59,
+     "end": 98.49
     },
     {
      "text": "줘",
-     "start": 106.33,
-     "end": 106.67
+     "start": 98.49,
+     "end": 98.79
     },
     {
      "text": "baby",
-     "start": 106.67,
-     "end": 107.774
+     "start": 98.79,
+     "end": 98.84
     }
    ],
    "part": "outro",
    "sec": 4
   },
   {
-   "start": 108.05,
-   "end": 110.51,
+   "start": 98.81,
+   "end": 106.43,
    "words": [
     {
      "text": "내",
-     "start": 108.05,
-     "end": 108.21
+     "start": 98.81,
+     "end": 99.61
     },
     {
      "text": "경기를",
-     "start": 108.21,
-     "end": 108.99
+     "start": 99.61,
+     "end": 101.79
     },
     {
      "text": "살려",
-     "start": 109.01,
-     "end": 110.01
+     "start": 105.75,
+     "end": 106.203
     },
     {
      "text": "줘",
-     "start": 110.01,
-     "end": 110.51
+     "start": 106.203,
+     "end": 106.43
     }
    ],
    "part": "outro",
@@ -583,7 +583,7 @@
  "mr": "mr.mp3",
  "vocal": "vocal.mp3",
  "background": "../../assets/bg_default.mp4",
- "end": 114.485,
+ "end": 110.325,
  "pitch": "pitch.json",
  "preview": "preview.mp3"
 }

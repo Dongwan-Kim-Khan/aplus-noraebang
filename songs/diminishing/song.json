@@ -2,549 +2,549 @@
  "lyricOffset": 0.0,
  "lines": [
   {
-   "start": 12.66,
-   "end": 15.27,
+   "start": 1.12,
+   "end": 5.6,
    "words": [
     {
      "text": "처음",
-     "start": 12.66,
-     "end": 12.95
+     "start": 1.12,
+     "end": 1.56
     },
     {
      "text": "너를",
-     "start": 12.95,
-     "end": 13.43
+     "start": 1.56,
+     "end": 2.64
     },
     {
      "text": "안았던",
-     "start": 13.43,
-     "end": 14.11
+     "start": 2.64,
+     "end": 4.18
     },
     {
      "text": "그",
-     "start": 14.11,
-     "end": 14.45
+     "start": 4.18,
+     "end": 4.58
     },
     {
      "text": "밤엔",
-     "start": 14.45,
-     "end": 15.27
+     "start": 4.58,
+     "end": 5.6
     }
    ],
    "part": "verse",
    "sec": 0
   },
   {
-   "start": 15.27,
-   "end": 18.51,
+   "start": 7.64,
+   "end": 12.0,
    "words": [
     {
      "text": "세상을",
-     "start": 15.27,
-     "end": 16.33
+     "start": 7.64,
+     "end": 8.88
     },
     {
      "text": "다",
-     "start": 16.33,
-     "end": 16.51
+     "start": 8.88,
+     "end": 9.24
     },
     {
      "text": "가진",
-     "start": 16.51,
-     "end": 16.85
+     "start": 9.24,
+     "end": 9.76
     },
     {
      "text": "것만",
-     "start": 16.85,
-     "end": 17.23
+     "start": 9.76,
+     "end": 10.52
     },
     {
      "text": "같았지",
-     "start": 17.23,
-     "end": 18.51
+     "start": 10.52,
+     "end": 12.0
     }
    ],
    "part": "verse",
    "sec": 0
   },
   {
-   "start": 18.85,
-   "end": 21.61,
+   "start": 14.19,
+   "end": 18.83,
    "words": [
     {
      "text": "두",
-     "start": 18.85,
-     "end": 19.11
+     "start": 14.19,
+     "end": 14.6
     },
     {
      "text": "번째엔",
-     "start": 19.27,
-     "end": 19.99
+     "start": 15.98,
+     "end": 16.1
     },
     {
      "text": "조금",
-     "start": 19.99,
-     "end": 20.25
+     "start": 16.1,
+     "end": 16.6
     },
     {
      "text": "덜",
-     "start": 20.25,
-     "end": 20.55
+     "start": 16.6,
+     "end": 16.79
     },
     {
      "text": "떨렸고",
-     "start": 20.55,
-     "end": 21.61
+     "start": 16.98,
+     "end": 18.83
     }
    ],
    "part": "verse",
    "sec": 0
   },
   {
-   "start": 21.93,
-   "end": 24.81,
+   "start": 20.55,
+   "end": 25.59,
    "words": [
     {
      "text": "세",
-     "start": 21.93,
-     "end": 22.22
+     "start": 20.55,
+     "end": 20.97
     },
     {
      "text": "번째엔",
-     "start": 22.35,
-     "end": 22.99
+     "start": 20.97,
+     "end": 21.97
     },
     {
      "text": "네",
-     "start": 22.99,
-     "end": 23.25
+     "start": 21.97,
+     "end": 22.75
     },
     {
      "text": "눈을",
-     "start": 23.25,
-     "end": 23.65
+     "start": 22.75,
+     "end": 23.55
     },
     {
      "text": "피했어",
-     "start": 23.72,
-     "end": 24.81
+     "start": 23.55,
+     "end": 25.59
     }
    ],
    "part": "verse",
    "sec": 0
   },
   {
-   "start": 25.38,
-   "end": 30.21,
+   "start": 26.32,
+   "end": 32.21,
    "words": [
     {
      "text": "한계효용",
-     "start": 25.38,
-     "end": 26.69
+     "start": 26.32,
+     "end": 27.47
     },
     {
      "text": "체감",
-     "start": 26.69,
-     "end": 27.49
-    },
-    {
-     "text": "우린",
-     "start": 27.49,
-     "end": 28.03
-    },
-    {
-     "text": "그렇게",
-     "start": 28.03,
+     "start": 27.47,
      "end": 28.55
     },
     {
-     "text": "식어",
-     "start": 28.55,
-     "end": 29.57
-    },
-    {
-     "text": "가",
-     "start": 29.57,
-     "end": 30.21
-    }
-   ],
-   "part": "chorus",
-   "sec": 1
-  },
-  {
-   "start": 31.31,
-   "end": 36.75,
-   "words": [
-    {
-     "text": "더할수록",
-     "start": 31.31,
-     "end": 32.99
-    },
-    {
-     "text": "작아지는",
-     "start": 33.04,
-     "end": 34.35
-    },
-    {
-     "text": "너의",
-     "start": 34.35,
-     "end": 35.73
-    },
-    {
-     "text": "의미",
-     "start": 35.73,
-     "end": 36.75
-    }
-   ],
-   "part": "chorus",
-   "sec": 1
-  },
-  {
-   "start": 37.71,
-   "end": 42.41,
-   "words": [
-    {
-     "text": "배부른",
-     "start": 37.71,
-     "end": 38.534
-    },
-    {
-     "text": "내게",
-     "start": 38.77,
-     "end": 39.49
-    },
-    {
-     "text": "마지막",
-     "start": 39.49,
-     "end": 39.97
-    },
-    {
-     "text": "한",
-     "start": 39.97,
-     "end": 41.43
-    },
-    {
-     "text": "입처럼",
-     "start": 41.43,
-     "end": 42.41
-    }
-   ],
-   "part": "chorus",
-   "sec": 1
-  },
-  {
-   "start": 42.41,
-   "end": 48.99,
-   "words": [
-    {
-     "text": "너는",
-     "start": 42.41,
-     "end": 43.397
-    },
-    {
-     "text": "이제",
-     "start": 43.89,
-     "end": 44.35
-    },
-    {
-     "text": "더는",
-     "start": 44.35,
-     "end": 45.65
-    },
-    {
-     "text": "달지가",
-     "start": 46.7,
-     "end": 47.63
-    },
-    {
-     "text": "않아",
-     "start": 47.63,
-     "end": 48.99
-    }
-   ],
-   "part": "chorus",
-   "sec": 1
-  },
-  {
-   "start": 49.78,
-   "end": 52.25,
-   "words": [
-    {
-     "text": "똑같은",
-     "start": 49.78,
-     "end": 50.81
-    },
-    {
-     "text": "말",
-     "start": 50.81,
-     "end": 50.87
-    },
-    {
-     "text": "똑같은",
-     "start": 50.93,
-     "end": 51.59
-    },
-    {
-     "text": "노래",
-     "start": 51.59,
-     "end": 52.25
-    }
-   ],
-   "part": "verse",
-   "sec": 2
-  },
-  {
-   "start": 52.81,
-   "end": 55.13,
-   "words": [
-    {
-     "text": "처음처럼",
-     "start": 52.81,
-     "end": 53.75
-    },
-    {
-     "text": "들리지",
-     "start": 53.75,
-     "end": 54.43
-    },
-    {
-     "text": "않아서",
-     "start": 54.43,
-     "end": 55.13
-    }
-   ],
-   "part": "verse",
-   "sec": 2
-  },
-  {
-   "start": 55.75,
-   "end": 58.09,
-   "words": [
-    {
-     "text": "사랑이",
-     "start": 55.75,
-     "end": 56.91
-    },
-    {
-     "text": "줄어든",
-     "start": 56.91,
-     "end": 57.41
-    },
-    {
-     "text": "게",
-     "start": 57.41,
-     "end": 57.69
-    },
-    {
-     "text": "아니야",
-     "start": 57.69,
-     "end": 58.09
-    }
-   ],
-   "part": "verse",
-   "sec": 2
-  },
-  {
-   "start": 58.41,
-   "end": 61.99,
-   "words": [
-    {
-     "text": "하나",
-     "start": 58.41,
-     "end": 59.11
-    },
-    {
-     "text": "더할",
-     "start": 59.11,
-     "end": 59.77
-    },
-    {
-     "text": "때마다",
-     "start": 59.77,
-     "end": 60.19
-    },
-    {
-     "text": "작아질",
-     "start": 60.19,
-     "end": 60.84
-    },
-    {
-     "text": "뿐이야",
-     "start": 60.97,
-     "end": 61.99
-    }
-   ],
-   "part": "verse",
-   "sec": 2
-  },
-  {
-   "start": 61.99,
-   "end": 67.57,
-   "words": [
-    {
-     "text": "한계효용",
-     "start": 61.99,
-     "end": 63.405
-    },
-    {
-     "text": "체감",
-     "start": 63.637,
-     "end": 64.007
-    },
-    {
      "text": "우린",
-     "start": 64.13,
-     "end": 64.97
+     "start": 28.55,
+     "end": 29.27
     },
     {
      "text": "그렇게",
-     "start": 64.97,
-     "end": 65.36
+     "start": 29.27,
+     "end": 29.95
     },
     {
      "text": "식어",
-     "start": 65.36,
-     "end": 66.347
+     "start": 29.95,
+     "end": 30.91
     },
     {
      "text": "가",
-     "start": 66.84,
-     "end": 67.57
+     "start": 30.91,
+     "end": 32.21
     }
    ],
    "part": "chorus",
-   "sec": 3
+   "sec": 1
   },
   {
-   "start": 68.48,
-   "end": 73.75,
+   "start": 32.62,
+   "end": 39.21,
    "words": [
     {
      "text": "더할수록",
-     "start": 68.48,
-     "end": 69.9
+     "start": 32.62,
+     "end": 33.91
     },
     {
      "text": "작아지는",
-     "start": 69.9,
-     "end": 71.29
+     "start": 33.91,
+     "end": 35.61
     },
     {
      "text": "너의",
-     "start": 71.29,
-     "end": 72.63
+     "start": 35.61,
+     "end": 36.93
     },
     {
      "text": "의미",
-     "start": 72.63,
-     "end": 73.75
+     "start": 36.93,
+     "end": 39.21
     }
    ],
    "part": "chorus",
-   "sec": 3
+   "sec": 1
   },
   {
-   "start": 74.62,
-   "end": 79.27,
+   "start": 39.21,
+   "end": 45.19,
    "words": [
     {
      "text": "배부른",
-     "start": 74.62,
-     "end": 75.69
+     "start": 39.21,
+     "end": 40.17
     },
     {
      "text": "내게",
-     "start": 75.69,
-     "end": 76.39
+     "start": 40.17,
+     "end": 40.99
     },
     {
      "text": "마지막",
-     "start": 76.39,
-     "end": 76.89
+     "start": 40.99,
+     "end": 42.31
     },
     {
      "text": "한",
-     "start": 76.89,
-     "end": 78.37
+     "start": 42.31,
+     "end": 43.19
     },
     {
      "text": "입처럼",
-     "start": 78.37,
-     "end": 79.27
+     "start": 43.19,
+     "end": 45.19
     }
    ],
    "part": "chorus",
-   "sec": 3
+   "sec": 1
   },
   {
-   "start": 79.99,
-   "end": 86.03,
+   "start": 45.19,
+   "end": 50.37,
    "words": [
     {
      "text": "너는",
-     "start": 79.99,
-     "end": 80.81
+     "start": 45.19,
+     "end": 46.39
     },
     {
      "text": "이제",
-     "start": 80.81,
-     "end": 81.25
+     "start": 46.39,
+     "end": 46.93
     },
     {
      "text": "더는",
-     "start": 81.25,
-     "end": 82.49
+     "start": 46.93,
+     "end": 48.03
     },
     {
      "text": "달지가",
-     "start": 82.49,
-     "end": 84.55
+     "start": 48.03,
+     "end": 49.31
     },
     {
      "text": "않아",
-     "start": 84.55,
-     "end": 86.03
+     "start": 49.31,
+     "end": 50.37
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 52.51,
+   "end": 55.3,
+   "words": [
+    {
+     "text": "똑같은",
+     "start": 52.51,
+     "end": 53.15
+    },
+    {
+     "text": "말",
+     "start": 53.15,
+     "end": 53.44
+    },
+    {
+     "text": "똑같은",
+     "start": 53.57,
+     "end": 54.57
+    },
+    {
+     "text": "노래",
+     "start": 54.57,
+     "end": 55.3
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 55.52,
+   "end": 58.79,
+   "words": [
+    {
+     "text": "처음처럼",
+     "start": 55.52,
+     "end": 56.75
+    },
+    {
+     "text": "들리지",
+     "start": 56.75,
+     "end": 57.95
+    },
+    {
+     "text": "않아서",
+     "start": 57.95,
+     "end": 58.79
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 58.79,
+   "end": 61.93,
+   "words": [
+    {
+     "text": "사랑이",
+     "start": 58.79,
+     "end": 60.05
+    },
+    {
+     "text": "줄어든",
+     "start": 60.05,
+     "end": 60.61
+    },
+    {
+     "text": "게",
+     "start": 60.61,
+     "end": 61.25
+    },
+    {
+     "text": "아니야",
+     "start": 61.25,
+     "end": 61.93
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 61.93,
+   "end": 65.23,
+   "words": [
+    {
+     "text": "하나",
+     "start": 61.93,
+     "end": 62.46
+    },
+    {
+     "text": "더할",
+     "start": 62.48,
+     "end": 62.95
+    },
+    {
+     "text": "때마다",
+     "start": 62.95,
+     "end": 63.47
+    },
+    {
+     "text": "작아질",
+     "start": 63.47,
+     "end": 63.99
+    },
+    {
+     "text": "뿐이야",
+     "start": 64.11,
+     "end": 65.23
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 65.23,
+   "end": 71.15,
+   "words": [
+    {
+     "text": "한계효용",
+     "start": 65.23,
+     "end": 66.61
+    },
+    {
+     "text": "체감",
+     "start": 66.61,
+     "end": 67.37
+    },
+    {
+     "text": "우린",
+     "start": 67.37,
+     "end": 68.19
+    },
+    {
+     "text": "그렇게",
+     "start": 68.19,
+     "end": 68.91
+    },
+    {
+     "text": "식어",
+     "start": 68.91,
+     "end": 70.79
+    },
+    {
+     "text": "가",
+     "start": 70.79,
+     "end": 71.15
     }
    ],
    "part": "chorus",
    "sec": 3
   },
   {
-   "start": 86.03,
-   "end": 95.77,
+   "start": 71.76,
+   "end": 77.79,
+   "words": [
+    {
+     "text": "더할수록",
+     "start": 71.76,
+     "end": 72.85
+    },
+    {
+     "text": "작아지는",
+     "start": 72.85,
+     "end": 74.53
+    },
+    {
+     "text": "너의",
+     "start": 74.53,
+     "end": 76.05
+    },
+    {
+     "text": "의미",
+     "start": 76.05,
+     "end": 77.79
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 77.79,
+   "end": 84.35,
+   "words": [
+    {
+     "text": "배부른",
+     "start": 77.79,
+     "end": 79.074
+    },
+    {
+     "text": "내게",
+     "start": 79.074,
+     "end": 79.93
+    },
+    {
+     "text": "마지막",
+     "start": 79.93,
+     "end": 81.35
+    },
+    {
+     "text": "한",
+     "start": 81.35,
+     "end": 82.05
+    },
+    {
+     "text": "입처럼",
+     "start": 82.05,
+     "end": 84.35
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 84.35,
+   "end": 88.41,
+   "words": [
+    {
+     "text": "너는",
+     "start": 84.35,
+     "end": 85.35
+    },
+    {
+     "text": "이제",
+     "start": 85.35,
+     "end": 85.91
+    },
+    {
+     "text": "더는",
+     "start": 85.91,
+     "end": 86.91
+    },
+    {
+     "text": "달지가",
+     "start": 86.91,
+     "end": 87.81
+    },
+    {
+     "text": "않아",
+     "start": 87.81,
+     "end": 88.41
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 95.29,
+   "end": 97.39,
    "words": [
     {
      "text": "다시",
-     "start": 86.03,
-     "end": 86.79
+     "start": 95.29,
+     "end": 95.54
     },
     {
      "text": "처음처럼",
-     "start": 88.77,
-     "end": 95.77
+     "start": 95.67,
+     "end": 97.39
     }
    ],
    "part": "outro",
    "sec": 4
   },
   {
-   "start": 96.97,
-   "end": 99.75,
+   "start": 98.59,
+   "end": 102.19,
    "words": [
     {
      "text": "너를",
-     "start": 96.97,
-     "end": 97.67
+     "start": 98.59,
+     "end": 99.05
     },
     {
      "text": "원하고",
-     "start": 97.67,
-     "end": 98.41
+     "start": 99.05,
+     "end": 100.29
     },
     {
      "text": "싶어",
-     "start": 98.41,
-     "end": 99.75
+     "start": 101.18,
+     "end": 102.19
     }
    ],
    "part": "outro",
@@ -568,7 +568,7 @@
  "mr": "mr.mp3",
  "vocal": "vocal.mp3",
  "background": "../../assets/bg_default.mp4",
- "end": 110.485,
+ "end": 110.506,
  "pitch": "pitch.json",
  "preview": "preview.mp3"
 }

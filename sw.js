@@ -1,6 +1,7 @@
 // 한 번 불러온 곡·글꼴·그림은 기기에 남겨 둬서 다음엔 바로 열리게(인터넷이 끊겨도 부른 적 있는 곡은 됨).
 // 코드(html·js·css·json)는 늘 새 것부터 받고, 안 되면 남겨 둔 것. 영상(배경)은 이어 받기(Range) 때문에 건드리지 않음.
-const CACHE = "aplus-v1";
+// 곡 음원을 같은 주소로 바꿔 넣으면(12/7 4곡 다시 만들기) 이름을 올려 옛 음원을 지운다 — 음원은 남겨 둔 것부터 쓰기 때문
+const CACHE = "aplus-v2";
 const KEEP = /\.(mp3|m4a|wav|ttf|woff2?|png|jpg|webp)$/i;
 
 self.addEventListener("install", () => self.skipWaiting());
