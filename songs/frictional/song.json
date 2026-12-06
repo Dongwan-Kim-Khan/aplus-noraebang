@@ -1,0 +1,524 @@
+{
+ "lyricOffset": 0.0,
+ "lines": [
+  {
+   "start": 7.24,
+   "end": 10.05,
+   "words": [
+    {
+     "text": "다들",
+     "start": 7.24,
+     "end": 7.49
+    },
+    {
+     "text": "어딘가로",
+     "start": 7.49,
+     "end": 8.43
+    },
+    {
+     "text": "출근하는",
+     "start": 8.43,
+     "end": 9.49
+    },
+    {
+     "text": "아침",
+     "start": 9.49,
+     "end": 10.05
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 13.62,
+   "end": 16.01,
+   "words": [
+    {
+     "text": "나만",
+     "start": 13.62,
+     "end": 13.93
+    },
+    {
+     "text": "멈춰",
+     "start": 13.93,
+     "end": 14.37
+    },
+    {
+     "text": "선",
+     "start": 14.37,
+     "end": 14.71
+    },
+    {
+     "text": "것",
+     "start": 14.71,
+     "end": 15.01
+    },
+    {
+     "text": "같은",
+     "start": 15.01,
+     "end": 15.52
+    },
+    {
+     "text": "기분",
+     "start": 15.58,
+     "end": 16.01
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 18.44,
+   "end": 22.22,
+   "words": [
+    {
+     "text": "이력서",
+     "start": 18.44,
+     "end": 19.42
+    },
+    {
+     "text": "칸칸이",
+     "start": 19.99,
+     "end": 20.74
+    },
+    {
+     "text": "채우다",
+     "start": 20.78,
+     "end": 21.7
+    },
+    {
+     "text": "말고",
+     "start": 21.7,
+     "end": 22.22
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 23.18,
+   "end": 26.0,
+   "words": [
+    {
+     "text": "창밖만",
+     "start": 23.18,
+     "end": 24.02
+    },
+    {
+     "text": "한참",
+     "start": 24.02,
+     "end": 24.74
+    },
+    {
+     "text": "바라봤어",
+     "start": 24.74,
+     "end": 26.0
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 26.4,
+   "end": 30.72,
+   "words": [
+    {
+     "text": "괜찮아",
+     "start": 26.4,
+     "end": 26.96
+    },
+    {
+     "text": "나는",
+     "start": 28.34,
+     "end": 28.68
+    },
+    {
+     "text": "마찰적",
+     "start": 28.68,
+     "end": 29.72
+    },
+    {
+     "text": "실업",
+     "start": 29.72,
+     "end": 30.72
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 31.18,
+   "end": 35.26,
+   "words": [
+    {
+     "text": "나에게",
+     "start": 31.18,
+     "end": 31.76
+    },
+    {
+     "text": "맞는",
+     "start": 31.76,
+     "end": 32.4
+    },
+    {
+     "text": "자리",
+     "start": 32.4,
+     "end": 33.38
+    },
+    {
+     "text": "찾는",
+     "start": 33.38,
+     "end": 34.2
+    },
+    {
+     "text": "중이야",
+     "start": 34.2,
+     "end": 35.26
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 35.26,
+   "end": 38.54,
+   "words": [
+    {
+     "text": "잠깐",
+     "start": 35.26,
+     "end": 35.86
+    },
+    {
+     "text": "쉬어",
+     "start": 35.86,
+     "end": 36.4
+    },
+    {
+     "text": "가는",
+     "start": 36.4,
+     "end": 36.92
+    },
+    {
+     "text": "것뿐이야",
+     "start": 36.92,
+     "end": 38.54
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 39.62,
+   "end": 41.48,
+   "words": [
+    {
+     "text": "금방",
+     "start": 39.62,
+     "end": 39.96
+    },
+    {
+     "text": "다시",
+     "start": 39.96,
+     "end": 40.28
+    },
+    {
+     "text": "일어날",
+     "start": 40.28,
+     "end": 41.16
+    },
+    {
+     "text": "거야",
+     "start": 41.16,
+     "end": 41.48
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 45.61,
+   "end": 47.78,
+   "words": [
+    {
+     "text": "경기가",
+     "start": 45.61,
+     "end": 46.06
+    },
+    {
+     "text": "나빠서도",
+     "start": 46.06,
+     "end": 47.02
+    },
+    {
+     "text": "아니고",
+     "start": 47.02,
+     "end": 47.78
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 50.81,
+   "end": 54.04,
+   "words": [
+    {
+     "text": "내가",
+     "start": 50.81,
+     "end": 51.08
+    },
+    {
+     "text": "모자라서도",
+     "start": 51.08,
+     "end": 52.7
+    },
+    {
+     "text": "아니야",
+     "start": 53.59,
+     "end": 54.04
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 55.23,
+   "end": 59.2,
+   "words": [
+    {
+     "text": "꼭",
+     "start": 55.23,
+     "end": 55.36
+    },
+    {
+     "text": "맞는",
+     "start": 55.36,
+     "end": 55.86
+    },
+    {
+     "text": "곳을",
+     "start": 55.86,
+     "end": 56.58
+    },
+    {
+     "text": "찾느라",
+     "start": 56.58,
+     "end": 57.56
+    },
+    {
+     "text": "걸리는",
+     "start": 57.56,
+     "end": 58.46
+    },
+    {
+     "text": "시간",
+     "start": 58.46,
+     "end": 59.2
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 59.2,
+   "end": 62.5,
+   "words": [
+    {
+     "text": "그건",
+     "start": 59.2,
+     "end": 60.26
+    },
+    {
+     "text": "자연스러운",
+     "start": 60.26,
+     "end": 61.64
+    },
+    {
+     "text": "거래",
+     "start": 61.64,
+     "end": 62.5
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 64.8,
+   "end": 68.98,
+   "words": [
+    {
+     "text": "괜찮아",
+     "start": 64.8,
+     "end": 65.6
+    },
+    {
+     "text": "나는",
+     "start": 66.71,
+     "end": 67.1
+    },
+    {
+     "text": "마찰적",
+     "start": 67.1,
+     "end": 68.14
+    },
+    {
+     "text": "실업",
+     "start": 68.14,
+     "end": 68.98
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 69.57,
+   "end": 73.66,
+   "words": [
+    {
+     "text": "나에게",
+     "start": 69.57,
+     "end": 70.12
+    },
+    {
+     "text": "맞는",
+     "start": 70.12,
+     "end": 70.8
+    },
+    {
+     "text": "자리",
+     "start": 70.8,
+     "end": 71.76
+    },
+    {
+     "text": "찾는",
+     "start": 71.76,
+     "end": 72.56
+    },
+    {
+     "text": "중이야",
+     "start": 72.56,
+     "end": 73.66
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 73.66,
+   "end": 76.96,
+   "words": [
+    {
+     "text": "잠깐",
+     "start": 73.66,
+     "end": 74.24
+    },
+    {
+     "text": "쉬어",
+     "start": 74.24,
+     "end": 74.78
+    },
+    {
+     "text": "가는",
+     "start": 74.78,
+     "end": 75.34
+    },
+    {
+     "text": "것뿐이야",
+     "start": 75.34,
+     "end": 76.96
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 78.04,
+   "end": 79.86,
+   "words": [
+    {
+     "text": "금방",
+     "start": 78.04,
+     "end": 78.38
+    },
+    {
+     "text": "다시",
+     "start": 78.38,
+     "end": 78.68
+    },
+    {
+     "text": "일어날",
+     "start": 78.68,
+     "end": 79.54
+    },
+    {
+     "text": "거야",
+     "start": 79.54,
+     "end": 79.86
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 101.26,
+   "end": 102.79,
+   "words": [
+    {
+     "text": "괜찮아",
+     "start": 101.26,
+     "end": 101.97
+    },
+    {
+     "text": "괜찮아",
+     "start": 101.97,
+     "end": 102.79
+    }
+   ],
+   "part": "outro",
+   "sec": 4
+  },
+  {
+   "start": 105.19,
+   "end": 107.43,
+   "words": [
+    {
+     "text": "나는",
+     "start": 105.19,
+     "end": 105.43
+    },
+    {
+     "text": "찾는",
+     "start": 105.43,
+     "end": 106.29
+    },
+    {
+     "text": "중이야",
+     "start": 106.29,
+     "end": 107.43
+    }
+   ],
+   "part": "outro",
+   "sec": 4
+  }
+ ],
+ "number": "52009",
+ "title": "마찰적 실업",
+ "subtitle": "",
+ "artist": "어쿠스틱 포크",
+ "info": [
+  [
+   "작사",
+   "에쁠노래방"
+  ],
+  [
+   "작곡",
+   "Flow Music (AI)"
+  ]
+ ],
+ "mr": "mr.mp3",
+ "vocal": "vocal.mp3",
+ "background": "../../assets/bg_default.mp4",
+ "end": 112.917,
+ "pitch": "pitch.json",
+ "preview": "preview.mp3"
+}

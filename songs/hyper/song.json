@@ -1,0 +1,539 @@
+{
+ "lyricOffset": 0.0,
+ "lines": [
+  {
+   "start": 11.59,
+   "end": 14.27,
+   "words": [
+    {
+     "text": "오늘",
+     "start": 11.59,
+     "end": 11.83
+    },
+    {
+     "text": "밤",
+     "start": 11.83,
+     "end": 12.31
+    },
+    {
+     "text": "텐션",
+     "start": 12.31,
+     "end": 12.81
+    },
+    {
+     "text": "물가처럼",
+     "start": 12.81,
+     "end": 13.71
+    },
+    {
+     "text": "올라",
+     "start": 13.71,
+     "end": 14.27
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 14.27,
+   "end": 18.39,
+   "words": [
+    {
+     "text": "어제",
+     "start": 14.27,
+     "end": 15.55
+    },
+    {
+     "text": "만",
+     "start": 15.55,
+     "end": 15.97
+    },
+    {
+     "text": "원",
+     "start": 15.97,
+     "end": 16.39
+    },
+    {
+     "text": "오늘은",
+     "start": 16.39,
+     "end": 17.07
+    },
+    {
+     "text": "백만",
+     "start": 17.07,
+     "end": 17.79
+    },
+    {
+     "text": "원",
+     "start": 17.79,
+     "end": 18.39
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 18.39,
+   "end": 21.87,
+   "words": [
+    {
+     "text": "돈을",
+     "start": 18.39,
+     "end": 19.33
+    },
+    {
+     "text": "찍어",
+     "start": 19.4,
+     "end": 19.97
+    },
+    {
+     "text": "내",
+     "start": 19.97,
+     "end": 20.25
+    },
+    {
+     "text": "파티는",
+     "start": 20.25,
+     "end": 20.93
+    },
+    {
+     "text": "계속돼",
+     "start": 20.93,
+     "end": 21.87
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 21.87,
+   "end": 25.35,
+   "words": [
+    {
+     "text": "중앙은행도",
+     "start": 21.87,
+     "end": 23.69
+    },
+    {
+     "text": "이젠",
+     "start": 23.69,
+     "end": 24.41
+    },
+    {
+     "text": "못",
+     "start": 24.41,
+     "end": 24.63
+    },
+    {
+     "text": "말려",
+     "start": 24.63,
+     "end": 25.35
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 25.35,
+   "end": 28.89,
+   "words": [
+    {
+     "text": "하이퍼",
+     "start": 25.35,
+     "end": 26.55
+    },
+    {
+     "text": "하이퍼",
+     "start": 26.55,
+     "end": 27.53
+    },
+    {
+     "text": "인플레이션",
+     "start": 27.53,
+     "end": 28.89
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 28.89,
+   "end": 32.63,
+   "words": [
+    {
+     "text": "멈추지",
+     "start": 28.89,
+     "end": 30.53
+    },
+    {
+     "text": "않아",
+     "start": 30.53,
+     "end": 30.75
+    },
+    {
+     "text": "올라가",
+     "start": 30.75,
+     "end": 31.75
+    },
+    {
+     "text": "올라가",
+     "start": 31.75,
+     "end": 32.63
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 32.63,
+   "end": 36.29,
+   "words": [
+    {
+     "text": "하이퍼",
+     "start": 32.63,
+     "end": 33.97
+    },
+    {
+     "text": "하이퍼",
+     "start": 33.97,
+     "end": 34.81
+    },
+    {
+     "text": "인플레이션",
+     "start": 34.81,
+     "end": 36.29
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 36.29,
+   "end": 40.05,
+   "words": [
+    {
+     "text": "오늘",
+     "start": 36.29,
+     "end": 37.71
+    },
+    {
+     "text": "밤은",
+     "start": 37.71,
+     "end": 38.31
+    },
+    {
+     "text": "가격표",
+     "start": 38.51,
+     "end": 39.45
+    },
+    {
+     "text": "다",
+     "start": 39.45,
+     "end": 39.75
+    },
+    {
+     "text": "떼",
+     "start": 39.75,
+     "end": 40.05
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 55.76,
+   "end": 59.33,
+   "words": [
+    {
+     "text": "손수레",
+     "start": 55.76,
+     "end": 56.57
+    },
+    {
+     "text": "가득",
+     "start": 56.57,
+     "end": 57.14
+    },
+    {
+     "text": "돈을",
+     "start": 57.26,
+     "end": 57.71
+    },
+    {
+     "text": "싣고",
+     "start": 57.71,
+     "end": 58.13
+    },
+    {
+     "text": "와",
+     "start": 58.13,
+     "end": 59.33
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 59.33,
+   "end": 62.53,
+   "words": [
+    {
+     "text": "빵",
+     "start": 59.33,
+     "end": 59.83
+    },
+    {
+     "text": "하나",
+     "start": 59.83,
+     "end": 60.09
+    },
+    {
+     "text": "사니",
+     "start": 60.09,
+     "end": 60.85
+    },
+    {
+     "text": "다",
+     "start": 60.85,
+     "end": 61.23
+    },
+    {
+     "text": "떨어졌어",
+     "start": 61.23,
+     "end": 62.53
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 62.53,
+   "end": 66.05,
+   "words": [
+    {
+     "text": "화폐",
+     "start": 62.53,
+     "end": 63.23
+    },
+    {
+     "text": "가치는",
+     "start": 63.23,
+     "end": 64.03
+    },
+    {
+     "text": "바닥",
+     "start": 64.03,
+     "end": 64.85
+    },
+    {
+     "text": "텐션은",
+     "start": 64.85,
+     "end": 65.45
+    },
+    {
+     "text": "천장",
+     "start": 65.45,
+     "end": 66.05
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 66.05,
+   "end": 69.85,
+   "words": [
+    {
+     "text": "이",
+     "start": 66.05,
+     "end": 66.85
+    },
+    {
+     "text": "밤의",
+     "start": 66.85,
+     "end": 67.33
+    },
+    {
+     "text": "물가는",
+     "start": 67.33,
+     "end": 67.89
+    },
+    {
+     "text": "우리가",
+     "start": 67.89,
+     "end": 68.51
+    },
+    {
+     "text": "정해",
+     "start": 68.51,
+     "end": 69.85
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 69.85,
+   "end": 73.15,
+   "words": [
+    {
+     "text": "하이퍼",
+     "start": 69.85,
+     "end": 70.83
+    },
+    {
+     "text": "하이퍼",
+     "start": 70.83,
+     "end": 71.81
+    },
+    {
+     "text": "인플레이션",
+     "start": 71.81,
+     "end": 73.15
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 73.15,
+   "end": 76.95,
+   "words": [
+    {
+     "text": "멈추지",
+     "start": 73.15,
+     "end": 74.85
+    },
+    {
+     "text": "않아",
+     "start": 74.85,
+     "end": 75.07
+    },
+    {
+     "text": "올라가",
+     "start": 75.07,
+     "end": 76.07
+    },
+    {
+     "text": "올라가",
+     "start": 76.07,
+     "end": 76.95
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 76.95,
+   "end": 80.67,
+   "words": [
+    {
+     "text": "하이퍼",
+     "start": 76.95,
+     "end": 78.27
+    },
+    {
+     "text": "하이퍼",
+     "start": 78.27,
+     "end": 79.17
+    },
+    {
+     "text": "인플레이션",
+     "start": 79.17,
+     "end": 80.67
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 80.67,
+   "end": 84.53,
+   "words": [
+    {
+     "text": "오늘",
+     "start": 80.67,
+     "end": 82.01
+    },
+    {
+     "text": "밤은",
+     "start": 82.01,
+     "end": 82.85
+    },
+    {
+     "text": "가격표",
+     "start": 82.85,
+     "end": 83.73
+    },
+    {
+     "text": "다",
+     "start": 83.73,
+     "end": 84.03
+    },
+    {
+     "text": "떼",
+     "start": 84.03,
+     "end": 84.53
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 99.22,
+   "end": 102.8,
+   "words": [
+    {
+     "text": "하이퍼",
+     "start": 99.22,
+     "end": 100.4
+    },
+    {
+     "text": "하이퍼",
+     "start": 100.4,
+     "end": 102.8
+    }
+   ],
+   "part": "outro",
+   "sec": 4
+  },
+  {
+   "start": 104.72,
+   "end": 106.9,
+   "words": [
+    {
+     "text": "텐션은",
+     "start": 104.72,
+     "end": 106.12
+    },
+    {
+     "text": "무한대",
+     "start": 106.12,
+     "end": 106.9
+    }
+   ],
+   "part": "outro",
+   "sec": 4
+  }
+ ],
+ "number": "52006",
+ "title": "HYPER",
+ "subtitle": "",
+ "artist": "힙합 파티",
+ "info": [
+  [
+   "작사",
+   "에쁠노래방"
+  ],
+  [
+   "작곡",
+   "Flow Music (AI)"
+  ]
+ ],
+ "mr": "mr.mp3",
+ "vocal": "vocal.mp3",
+ "background": "../../assets/bg_default.mp4",
+ "end": 113.376,
+ "pitch": "pitch.json",
+ "preview": "preview.mp3"
+}

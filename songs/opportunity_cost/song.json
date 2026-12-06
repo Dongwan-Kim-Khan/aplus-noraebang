@@ -1,0 +1,584 @@
+{
+ "lyricOffset": 0.0,
+ "lines": [
+  {
+   "start": 7.19,
+   "end": 10.38,
+   "words": [
+    {
+     "text": "시험",
+     "start": 7.19,
+     "end": 7.66
+    },
+    {
+     "text": "전날",
+     "start": 7.66,
+     "end": 8.32
+    },
+    {
+     "text": "밤",
+     "start": 8.32,
+     "end": 8.66
+    },
+    {
+     "text": "너한테",
+     "start": 8.66,
+     "end": 9.5
+    },
+    {
+     "text": "온",
+     "start": 9.5,
+     "end": 9.82
+    },
+    {
+     "text": "문자",
+     "start": 9.82,
+     "end": 10.38
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 11.13,
+   "end": 14.2,
+   "words": [
+    {
+     "text": "지금",
+     "start": 11.13,
+     "end": 11.44
+    },
+    {
+     "text": "나올래",
+     "start": 11.44,
+     "end": 12.38
+    },
+    {
+     "text": "한마디에",
+     "start": 12.38,
+     "end": 13.28
+    },
+    {
+     "text": "흔들려",
+     "start": 13.28,
+     "end": 14.2
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 14.2,
+   "end": 17.64,
+   "words": [
+    {
+     "text": "펼쳐",
+     "start": 14.2,
+     "end": 15.0
+    },
+    {
+     "text": "놓은",
+     "start": 15.0,
+     "end": 15.58
+    },
+    {
+     "text": "책",
+     "start": 15.58,
+     "end": 15.92
+    },
+    {
+     "text": "그대로",
+     "start": 15.99,
+     "end": 16.74
+    },
+    {
+     "text": "두고",
+     "start": 16.74,
+     "end": 17.64
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 17.64,
+   "end": 20.82,
+   "words": [
+    {
+     "text": "신발",
+     "start": 17.64,
+     "end": 18.36
+    },
+    {
+     "text": "끈을",
+     "start": 18.46,
+     "end": 19.02
+    },
+    {
+     "text": "묶고",
+     "start": 19.02,
+     "end": 19.82
+    },
+    {
+     "text": "있는",
+     "start": 19.82,
+     "end": 20.2
+    },
+    {
+     "text": "나",
+     "start": 20.2,
+     "end": 20.82
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 21.35,
+   "end": 25.84,
+   "words": [
+    {
+     "text": "너를",
+     "start": 21.35,
+     "end": 22.04
+    },
+    {
+     "text": "고르면",
+     "start": 22.04,
+     "end": 23.88
+    },
+    {
+     "text": "포기하는",
+     "start": 23.88,
+     "end": 25.38
+    },
+    {
+     "text": "건",
+     "start": 25.38,
+     "end": 25.84
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 28.25,
+   "end": 32.93,
+   "words": [
+    {
+     "text": "잠",
+     "start": 28.25,
+     "end": 28.65
+    },
+    {
+     "text": "학점",
+     "start": 28.65,
+     "end": 29.43
+    },
+    {
+     "text": "그리고",
+     "start": 29.99,
+     "end": 30.73
+    },
+    {
+     "text": "내",
+     "start": 31.55,
+     "end": 31.87
+    },
+    {
+     "text": "자존심",
+     "start": 31.87,
+     "end": 32.93
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 34.93,
+   "end": 39.81,
+   "words": [
+    {
+     "text": "기회비용",
+     "start": 34.93,
+     "end": 36.39
+    },
+    {
+     "text": "따윈",
+     "start": 36.87,
+     "end": 37.45
+    },
+    {
+     "text": "계산",
+     "start": 37.45,
+     "end": 38.55
+    },
+    {
+     "text": "안",
+     "start": 38.55,
+     "end": 39.29
+    },
+    {
+     "text": "해",
+     "start": 39.29,
+     "end": 39.81
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 41.97,
+   "end": 46.57,
+   "words": [
+    {
+     "text": "제일",
+     "start": 41.97,
+     "end": 42.27
+    },
+    {
+     "text": "큰",
+     "start": 42.27,
+     "end": 42.61
+    },
+    {
+     "text": "걸",
+     "start": 42.61,
+     "end": 43.23
+    },
+    {
+     "text": "고른",
+     "start": 43.73,
+     "end": 44.33
+    },
+    {
+     "text": "거니까",
+     "start": 44.33,
+     "end": 45.37
+    },
+    {
+     "text": "너",
+     "start": 45.37,
+     "end": 46.57
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 46.57,
+   "end": 51.59,
+   "words": [
+    {
+     "text": "친구들은",
+     "start": 46.57,
+     "end": 49.65
+    },
+    {
+     "text": "다",
+     "start": 49.65,
+     "end": 50.03
+    },
+    {
+     "text": "미쳤냐고",
+     "start": 50.03,
+     "end": 51.21
+    },
+    {
+     "text": "해",
+     "start": 51.21,
+     "end": 51.59
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 52.31,
+   "end": 55.87,
+   "words": [
+    {
+     "text": "포기한",
+     "start": 52.31,
+     "end": 52.91
+    },
+    {
+     "text": "것",
+     "start": 52.91,
+     "end": 53.03
+    },
+    {
+     "text": "중에",
+     "start": 53.03,
+     "end": 53.43
+    },
+    {
+     "text": "제일",
+     "start": 53.43,
+     "end": 53.83
+    },
+    {
+     "text": "큰",
+     "start": 53.83,
+     "end": 54.39
+    },
+    {
+     "text": "게",
+     "start": 54.39,
+     "end": 54.73
+    },
+    {
+     "text": "뭐냐고",
+     "start": 54.73,
+     "end": 55.87
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 55.87,
+   "end": 59.03,
+   "words": [
+    {
+     "text": "아무리",
+     "start": 55.87,
+     "end": 57.15
+    },
+    {
+     "text": "생각해도",
+     "start": 57.15,
+     "end": 58.15
+    },
+    {
+     "text": "모르겠어",
+     "start": 58.15,
+     "end": 59.03
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 59.03,
+   "end": 61.91,
+   "words": [
+    {
+     "text": "너보다",
+     "start": 59.03,
+     "end": 59.89
+    },
+    {
+     "text": "큰",
+     "start": 59.89,
+     "end": 60.49
+    },
+    {
+     "text": "건",
+     "start": 60.49,
+     "end": 60.87
+    },
+    {
+     "text": "없는걸",
+     "start": 60.87,
+     "end": 61.91
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 61.91,
+   "end": 66.97,
+   "words": [
+    {
+     "text": "너를",
+     "start": 61.91,
+     "end": 63.17
+    },
+    {
+     "text": "고르면",
+     "start": 63.17,
+     "end": 65.07
+    },
+    {
+     "text": "포기하는",
+     "start": 65.07,
+     "end": 66.51
+    },
+    {
+     "text": "건",
+     "start": 66.51,
+     "end": 66.97
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 70.25,
+   "end": 74.03,
+   "words": [
+    {
+     "text": "잠",
+     "start": 70.25,
+     "end": 70.55
+    },
+    {
+     "text": "학점",
+     "start": 70.55,
+     "end": 71.15
+    },
+    {
+     "text": "그리고",
+     "start": 71.15,
+     "end": 71.73
+    },
+    {
+     "text": "내",
+     "start": 72.37,
+     "end": 73.07
+    },
+    {
+     "text": "자존심",
+     "start": 73.07,
+     "end": 74.03
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 75.73,
+   "end": 80.26,
+   "words": [
+    {
+     "text": "기회비용",
+     "start": 75.73,
+     "end": 77.55
+    },
+    {
+     "text": "따윈",
+     "start": 77.55,
+     "end": 78.412
+    },
+    {
+     "text": "계산",
+     "start": 78.412,
+     "end": 79.66
+    },
+    {
+     "text": "안",
+     "start": 79.66,
+     "end": 79.96
+    },
+    {
+     "text": "해",
+     "start": 79.96,
+     "end": 80.26
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 82.11,
+   "end": 87.69,
+   "words": [
+    {
+     "text": "제일",
+     "start": 82.11,
+     "end": 83.43
+    },
+    {
+     "text": "큰",
+     "start": 83.43,
+     "end": 83.73
+    },
+    {
+     "text": "걸",
+     "start": 83.73,
+     "end": 84.35
+    },
+    {
+     "text": "고른",
+     "start": 84.87,
+     "end": 85.51
+    },
+    {
+     "text": "거니까",
+     "start": 85.51,
+     "end": 86.55
+    },
+    {
+     "text": "너",
+     "start": 86.55,
+     "end": 87.69
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 92.31,
+   "end": 94.53,
+   "words": [
+    {
+     "text": "오늘만큼은",
+     "start": 92.31,
+     "end": 93.71
+    },
+    {
+     "text": "너야",
+     "start": 93.71,
+     "end": 94.53
+    }
+   ],
+   "part": "outro",
+   "sec": 4
+  },
+  {
+   "start": 97.43,
+   "end": 99.11,
+   "words": [
+    {
+     "text": "내",
+     "start": 97.43,
+     "end": 97.63
+    },
+    {
+     "text": "최선의",
+     "start": 97.63,
+     "end": 98.59
+    },
+    {
+     "text": "선택",
+     "start": 98.62,
+     "end": 99.11
+    }
+   ],
+   "part": "outro",
+   "sec": 4
+  }
+ ],
+ "number": "52005",
+ "title": "기회비용",
+ "subtitle": "",
+ "artist": "보이그룹 밴드",
+ "info": [
+  [
+   "작사",
+   "에쁠노래방"
+  ],
+  [
+   "작곡",
+   "Flow Music (AI)"
+  ]
+ ],
+ "mr": "mr.mp3",
+ "vocal": "vocal.mp3",
+ "background": "../../assets/bg_default.mp4",
+ "end": 111.712,
+ "pitch": "pitch.json",
+ "preview": "preview.mp3"
+}

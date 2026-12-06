@@ -19,10 +19,12 @@ function split(ch) {
 export function romanizeWord(word) {
   const syl = [...word].map((ch) => ({ ch, j: split(ch) }));
   const parts = [];
-  let carry = null;
+  let carry = null, latin = false;
   for (let i = 0; i < syl.length; i++) {
     const { ch, j } = syl[i];
-    if (!j) { parts.push(ch.replace(/[^\w~!?.,]/g, "")); carry = null; continue; }
+    // 한글 아닌 글자(영어 낱말)는 이어 붙여 한 덩어리로: price → price (p r i c e 아님)
+    if (!j) { const t = ch.replace(/[^\w~!?.,']/g, ""); if (latin && parts.length) parts[parts.length - 1] += t; else parts.push(t); latin = true; carry = null; continue; }
+    latin = false;
     const [a, b, c] = j;
     let ini = carry !== null ? carry : INI[a];
     carry = null;

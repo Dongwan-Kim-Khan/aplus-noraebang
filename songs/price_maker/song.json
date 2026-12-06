@@ -1,0 +1,981 @@
+{
+ "lyricOffset": 0.0,
+ "lines": [
+  {
+   "start": 17.22,
+   "end": 20.08,
+   "words": [
+    {
+     "text": "줄을",
+     "start": 17.22,
+     "end": 17.72
+    },
+    {
+     "text": "서",
+     "start": 17.72,
+     "end": 17.96
+    },
+    {
+     "text": "봐",
+     "start": 17.96,
+     "end": 18.46
+    },
+    {
+     "text": "다들",
+     "start": 18.46,
+     "end": 18.86
+    },
+    {
+     "text": "나를",
+     "start": 18.86,
+     "end": 19.42
+    },
+    {
+     "text": "원해",
+     "start": 19.42,
+     "end": 20.08
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 20.51,
+   "end": 23.82,
+   "words": [
+    {
+     "text": "수요",
+     "start": 20.51,
+     "end": 21.49
+    },
+    {
+     "text": "곡선",
+     "start": 21.51,
+     "end": 21.92
+    },
+    {
+     "text": "하늘",
+     "start": 21.92,
+     "end": 22.64
+    },
+    {
+     "text": "끝까지",
+     "start": 22.64,
+     "end": 23.42
+    },
+    {
+     "text": "올라",
+     "start": 23.42,
+     "end": 23.82
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 23.82,
+   "end": 28.06,
+   "words": [
+    {
+     "text": "대체재는",
+     "start": 23.82,
+     "end": 25.86
+    },
+    {
+     "text": "없어",
+     "start": 25.86,
+     "end": 26.24
+    },
+    {
+     "text": "Only",
+     "start": 26.24,
+     "end": 27.3
+    },
+    {
+     "text": "one",
+     "start": 27.3,
+     "end": 28.06
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 28.06,
+   "end": 31.14,
+   "words": [
+    {
+     "text": "공급은",
+     "start": 28.06,
+     "end": 28.94
+    },
+    {
+     "text": "오직",
+     "start": 28.94,
+     "end": 29.42
+    },
+    {
+     "text": "나",
+     "start": 29.42,
+     "end": 29.98
+    },
+    {
+     "text": "하나뿐",
+     "start": 29.98,
+     "end": 31.14
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 32.46,
+   "end": 36.0,
+   "words": [
+    {
+     "text": "I'm",
+     "start": 32.46,
+     "end": 32.8
+    },
+    {
+     "text": "the",
+     "start": 32.8,
+     "end": 32.92
+    },
+    {
+     "text": "price",
+     "start": 32.92,
+     "end": 33.38
+    },
+    {
+     "text": "maker",
+     "start": 33.38,
+     "end": 33.78
+    },
+    {
+     "text": "가격은",
+     "start": 33.78,
+     "end": 34.74
+    },
+    {
+     "text": "내가",
+     "start": 34.74,
+     "end": 34.99
+    },
+    {
+     "text": "정해",
+     "start": 35.03,
+     "end": 36.0
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 36.0,
+   "end": 39.92,
+   "words": [
+    {
+     "text": "독점",
+     "start": 36.0,
+     "end": 36.92
+    },
+    {
+     "text": "시장",
+     "start": 36.92,
+     "end": 37.42
+    },
+    {
+     "text": "위에",
+     "start": 37.42,
+     "end": 37.76
+    },
+    {
+     "text": "나",
+     "start": 37.76,
+     "end": 38.24
+    },
+    {
+     "text": "혼자",
+     "start": 38.24,
+     "end": 38.54
+    },
+    {
+     "text": "서",
+     "start": 38.54,
+     "end": 38.92
+    },
+    {
+     "text": "있어",
+     "start": 38.92,
+     "end": 39.92
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 39.92,
+   "end": 43.56,
+   "words": [
+    {
+     "text": "희소할수록",
+     "start": 39.92,
+     "end": 41.93
+    },
+    {
+     "text": "빛나",
+     "start": 42.0,
+     "end": 42.44
+    },
+    {
+     "text": "that's",
+     "start": 42.44,
+     "end": 42.74
+    },
+    {
+     "text": "my",
+     "start": 42.74,
+     "end": 42.9
+    },
+    {
+     "text": "value",
+     "start": 42.9,
+     "end": 43.56
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 43.56,
+   "end": 46.949999999999996,
+   "words": [
+    {
+     "text": "비싸도",
+     "start": 43.56,
+     "end": 44.9
+    },
+    {
+     "text": "너는",
+     "start": 44.9,
+     "end": 45.64
+    },
+    {
+     "text": "날",
+     "start": 45.64,
+     "end": 45.9
+    },
+    {
+     "text": "사고",
+     "start": 45.9,
+     "end": 46.52
+    },
+    {
+     "text": "말",
+     "start": 46.52,
+     "end": 46.9
+    },
+    {
+     "text": "거야",
+     "start": 46.9,
+     "end": 46.949999999999996
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 46.9,
+   "end": 51.78,
+   "words": [
+    {
+     "text": "할인",
+     "start": 46.9,
+     "end": 48.82
+    },
+    {
+     "text": "따윈",
+     "start": 48.82,
+     "end": 49.38
+    },
+    {
+     "text": "없어",
+     "start": 49.38,
+     "end": 49.7
+    },
+    {
+     "text": "원",
+     "start": 50.4,
+     "end": 50.537
+    },
+    {
+     "text": "플러스",
+     "start": 50.537,
+     "end": 50.95
+    },
+    {
+     "text": "원도",
+     "start": 51.0,
+     "end": 51.38
+    },
+    {
+     "text": "없어",
+     "start": 51.38,
+     "end": 51.78
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 51.78,
+   "end": 56.2,
+   "words": [
+    {
+     "text": "가격",
+     "start": 51.78,
+     "end": 52.8
+    },
+    {
+     "text": "탄력성",
+     "start": 52.8,
+     "end": 53.787
+    },
+    {
+     "text": "제로",
+     "start": 53.787,
+     "end": 54.32
+    },
+    {
+     "text": "너는",
+     "start": 54.32,
+     "end": 54.88
+    },
+    {
+     "text": "못",
+     "start": 54.88,
+     "end": 55.21
+    },
+    {
+     "text": "떠나",
+     "start": 55.52,
+     "end": 56.2
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 57.27,
+   "end": 60.4,
+   "words": [
+    {
+     "text": "보이지",
+     "start": 57.27,
+     "end": 57.82
+    },
+    {
+     "text": "않는",
+     "start": 57.82,
+     "end": 58.223
+    },
+    {
+     "text": "손도",
+     "start": 58.223,
+     "end": 58.86
+    },
+    {
+     "text": "날",
+     "start": 58.86,
+     "end": 59.4
+    },
+    {
+     "text": "못",
+     "start": 59.4,
+     "end": 59.66
+    },
+    {
+     "text": "막아",
+     "start": 59.66,
+     "end": 60.4
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 60.9,
+   "end": 63.993,
+   "words": [
+    {
+     "text": "시장",
+     "start": 60.9,
+     "end": 61.42
+    },
+    {
+     "text": "위에",
+     "start": 61.42,
+     "end": 61.94
+    },
+    {
+     "text": "왕관을",
+     "start": 62.62,
+     "end": 63.18
+    },
+    {
+     "text": "쓴",
+     "start": 63.18,
+     "end": 63.587
+    },
+    {
+     "text": "나",
+     "start": 63.587,
+     "end": 63.993
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 64.4,
+   "end": 68.36,
+   "words": [
+    {
+     "text": "I'm",
+     "start": 64.4,
+     "end": 64.8
+    },
+    {
+     "text": "the",
+     "start": 64.8,
+     "end": 64.98
+    },
+    {
+     "text": "price",
+     "start": 64.98,
+     "end": 65.4
+    },
+    {
+     "text": "maker",
+     "start": 65.4,
+     "end": 65.8
+    },
+    {
+     "text": "가격은",
+     "start": 65.88,
+     "end": 66.72
+    },
+    {
+     "text": "내가",
+     "start": 66.72,
+     "end": 67.02
+    },
+    {
+     "text": "정해",
+     "start": 67.02,
+     "end": 68.36
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 68.36,
+   "end": 71.62,
+   "words": [
+    {
+     "text": "독점",
+     "start": 68.36,
+     "end": 68.92
+    },
+    {
+     "text": "시장",
+     "start": 68.92,
+     "end": 69.44
+    },
+    {
+     "text": "위에",
+     "start": 69.44,
+     "end": 69.96
+    },
+    {
+     "text": "나",
+     "start": 69.96,
+     "end": 70.26
+    },
+    {
+     "text": "혼자",
+     "start": 70.26,
+     "end": 70.56
+    },
+    {
+     "text": "서",
+     "start": 70.56,
+     "end": 70.96
+    },
+    {
+     "text": "있어",
+     "start": 70.96,
+     "end": 71.62
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 72.84,
+   "end": 75.52,
+   "words": [
+    {
+     "text": "희소할수록",
+     "start": 72.84,
+     "end": 73.93
+    },
+    {
+     "text": "빛나",
+     "start": 73.96,
+     "end": 74.44
+    },
+    {
+     "text": "that's",
+     "start": 74.44,
+     "end": 74.68
+    },
+    {
+     "text": "my",
+     "start": 74.75,
+     "end": 74.92
+    },
+    {
+     "text": "value",
+     "start": 74.92,
+     "end": 75.52
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 75.52,
+   "end": 79.7,
+   "words": [
+    {
+     "text": "비싸도",
+     "start": 75.52,
+     "end": 76.96
+    },
+    {
+     "text": "너는",
+     "start": 76.96,
+     "end": 77.68
+    },
+    {
+     "text": "날",
+     "start": 77.68,
+     "end": 77.887
+    },
+    {
+     "text": "사고",
+     "start": 77.887,
+     "end": 78.68
+    },
+    {
+     "text": "말",
+     "start": 78.68,
+     "end": 79.1
+    },
+    {
+     "text": "거야",
+     "start": 79.1,
+     "end": 79.7
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 79.7,
+   "end": 83.78,
+   "words": [
+    {
+     "text": "어둠",
+     "start": 79.7,
+     "end": 80.92
+    },
+    {
+     "text": "속에서도",
+     "start": 80.92,
+     "end": 81.82
+    },
+    {
+     "text": "난",
+     "start": 81.82,
+     "end": 82.46
+    },
+    {
+     "text": "가장",
+     "start": 82.46,
+     "end": 82.84
+    },
+    {
+     "text": "눈부셔",
+     "start": 82.84,
+     "end": 83.78
+    }
+   ],
+   "part": "bridge",
+   "sec": 4
+  },
+  {
+   "start": 83.78,
+   "end": 87.62,
+   "words": [
+    {
+     "text": "너의",
+     "start": 83.78,
+     "end": 84.9
+    },
+    {
+     "text": "시선이",
+     "start": 84.9,
+     "end": 85.7
+    },
+    {
+     "text": "날",
+     "start": 85.7,
+     "end": 85.94
+    },
+    {
+     "text": "완성해",
+     "start": 85.94,
+     "end": 86.76
+    },
+    {
+     "text": "가는",
+     "start": 86.76,
+     "end": 87.08
+    },
+    {
+     "text": "걸",
+     "start": 87.08,
+     "end": 87.62
+    }
+   ],
+   "part": "bridge",
+   "sec": 4
+  },
+  {
+   "start": 87.62,
+   "end": 92.1,
+   "words": [
+    {
+     "text": "더",
+     "start": 87.62,
+     "end": 88.48
+    },
+    {
+     "text": "높이",
+     "start": 88.48,
+     "end": 88.9
+    },
+    {
+     "text": "날아가",
+     "start": 88.9,
+     "end": 89.7
+    },
+    {
+     "text": "날",
+     "start": 89.7,
+     "end": 89.975
+    },
+    {
+     "text": "누구도",
+     "start": 89.975,
+     "end": 90.98
+    },
+    {
+     "text": "닮지",
+     "start": 90.98,
+     "end": 91.36
+    },
+    {
+     "text": "못해",
+     "start": 91.36,
+     "end": 92.1
+    }
+   ],
+   "part": "bridge",
+   "sec": 4
+  },
+  {
+   "start": 92.3,
+   "end": 95.8,
+   "words": [
+    {
+     "text": "이제",
+     "start": 92.3,
+     "end": 92.936
+    },
+    {
+     "text": "진짜",
+     "start": 93.016,
+     "end": 93.652
+    },
+    {
+     "text": "너를",
+     "start": 93.732,
+     "end": 94.368
+    },
+    {
+     "text": "보여",
+     "start": 94.448,
+     "end": 95.084
+    },
+    {
+     "text": "줄게",
+     "start": 95.164,
+     "end": 95.8
+    }
+   ],
+   "part": "bridge",
+   "sec": 4
+  },
+  {
+   "start": 96.9,
+   "end": 100.8,
+   "words": [
+    {
+     "text": "Price",
+     "start": 96.9,
+     "end": 98.81
+    },
+    {
+     "text": "maker",
+     "start": 98.89,
+     "end": 100.8
+    }
+   ],
+   "part": "outro",
+   "sec": 5
+  },
+  {
+   "start": 101.9,
+   "end": 105.6,
+   "words": [
+    {
+     "text": "가격은",
+     "start": 101.9,
+     "end": 103.417
+    },
+    {
+     "text": "내가",
+     "start": 103.497,
+     "end": 104.509
+    },
+    {
+     "text": "정해",
+     "start": 104.589,
+     "end": 105.6
+    }
+   ],
+   "part": "outro",
+   "sec": 5
+  },
+  {
+   "start": 108.4,
+   "end": 110.6,
+   "words": [
+    {
+     "text": "더",
+     "start": 108.4,
+     "end": 108.572
+    },
+    {
+     "text": "이상",
+     "start": 108.652,
+     "end": 108.996
+    },
+    {
+     "text": "살",
+     "start": 109.076,
+     "end": 109.248
+    },
+    {
+     "text": "수",
+     "start": 109.328,
+     "end": 109.5
+    },
+    {
+     "text": "없어",
+     "start": 109.58,
+     "end": 109.924
+    },
+    {
+     "text": "내",
+     "start": 110.004,
+     "end": 110.176
+    },
+    {
+     "text": "가치",
+     "start": 110.256,
+     "end": 110.6
+    }
+   ],
+   "part": "outro",
+   "sec": 5
+  },
+  {
+   "start": 112.3,
+   "end": 114.8,
+   "words": [
+    {
+     "text": "세상이",
+     "start": 112.3,
+     "end": 112.895
+    },
+    {
+     "text": "정한",
+     "start": 112.975,
+     "end": 113.371
+    },
+    {
+     "text": "틀은",
+     "start": 113.451,
+     "end": 113.847
+    },
+    {
+     "text": "부숴",
+     "start": 113.927,
+     "end": 114.324
+    },
+    {
+     "text": "버려",
+     "start": 114.404,
+     "end": 114.8
+    }
+   ],
+   "part": "outro",
+   "sec": 5
+  },
+  {
+   "start": 115.0,
+   "end": 116.4,
+   "words": [
+    {
+     "text": "We",
+     "start": 115.0,
+     "end": 115.127
+    },
+    {
+     "text": "make",
+     "start": 115.207,
+     "end": 115.461
+    },
+    {
+     "text": "the",
+     "start": 115.541,
+     "end": 115.732
+    },
+    {
+     "text": "rules",
+     "start": 115.812,
+     "end": 116.129
+    },
+    {
+     "text": "now",
+     "start": 116.209,
+     "end": 116.4
+    }
+   ],
+   "part": "outro",
+   "sec": 5
+  },
+  {
+   "start": 116.5,
+   "end": 118.3,
+   "words": [
+    {
+     "text": "멈추지",
+     "start": 116.5,
+     "end": 116.796
+    },
+    {
+     "text": "마",
+     "start": 116.876,
+     "end": 116.975
+    },
+    {
+     "text": "Watch",
+     "start": 117.055,
+     "end": 117.548
+    },
+    {
+     "text": "me",
+     "start": 117.628,
+     "end": 117.825
+    },
+    {
+     "text": "glow",
+     "start": 117.905,
+     "end": 118.3
+    }
+   ],
+   "part": "outro",
+   "sec": 5
+  },
+  {
+   "start": 118.4,
+   "end": 120.4,
+   "words": [
+    {
+     "text": "그게",
+     "start": 118.4,
+     "end": 118.624
+    },
+    {
+     "text": "바로",
+     "start": 118.704,
+     "end": 118.928
+    },
+    {
+     "text": "나",
+     "start": 119.008,
+     "end": 119.12
+    },
+    {
+     "text": "Price",
+     "start": 119.2,
+     "end": 119.76
+    },
+    {
+     "text": "maker",
+     "start": 119.84,
+     "end": 120.4
+    }
+   ],
+   "part": "outro",
+   "sec": 5
+  }
+ ],
+ "number": "52003",
+ "title": "PRICE MAKER",
+ "subtitle": "",
+ "artist": "걸그룹 댄스",
+ "info": [
+  [
+   "작사",
+   "에쁠노래방"
+  ],
+  [
+   "작곡",
+   "Flow Music (AI)"
+  ]
+ ],
+ "mr": "mr.mp3",
+ "vocal": "vocal.mp3",
+ "background": "../../assets/bg_default.mp4",
+ "end": 124.128,
+ "pitch": "pitch.json",
+ "preview": "preview.mp3"
+}
