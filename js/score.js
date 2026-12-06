@@ -23,6 +23,8 @@ export class Scorer {
     this.count = 0;
     for (const n of this.notes) n.hit.fill(0);
   }
+  // 앞으로 건너뛰기(후렴·간주 점프): 건너뛴 칸은 점수에 넣지 않는다(안 부른 걸로 깎지 않음)
+  skipTo(frame) { if (frame > this.upto) this.upto = Math.min(frame, this.target.length); }
   // user: Float32Array(칸별 MIDI). frame까지 점수를 쌓는다.
   advance(user, frame) {
     if (frame < this.upto) this.reset();

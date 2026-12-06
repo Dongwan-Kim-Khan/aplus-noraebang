@@ -55,7 +55,7 @@ async function init() {
   try { songs = (await loadJSON("songs/index.json")).songs; } catch (e) {}
   // 곡 목록(번호·제목·가수): 각 곡 song.json에서
   CATALOG = (await Promise.all(songs.map(async (id) => {
-    try { const j = await loadJSON(`songs/${id}/song.json`); return { id, no: String(j.number || ""), title: j.title, artist: j.artist || "" }; } catch (e) { return null; }
+    try { const j = await loadJSON(`songs/${id}/song.json`); return { id, no: String(j.number || ""), title: j.title, artist: j.artist || "", preview: j.preview ? `songs/${id}/${j.preview}` : null }; } catch (e) { return null; }
   }))).filter(Boolean).sort((a, b) => Number(a.no) - Number(b.no));
   const songId = qs.get("song") || CFG.defaultSong;
   mode = qs.get("mode") || "live";
@@ -141,7 +141,7 @@ function buildLyrics() {
   pages.forEach((pg, pi) => {
     const first = pg.lines[0];
     const lastEnd = pg.lines[pg.lines.length - 1].end;
-    pg.show = Math.max(0, first.start - (pi === 0 ? Math.min(lead, 2.5) : lead), prevEnd + 0.4);
+    pg.show = Math.max(0, first.start - (pi === 0 ? Math.min(lead, 3.0) : lead), prevEnd + 0.4); // 첫 쪽: 3·2·1이 1초씩 보이게 3초 전
     pg.first = first.start;
     pg.lines.forEach((ln, k) => {
       ln.slot = k % 2;
@@ -237,6 +237,12 @@ function layout() {
   const ds = 22 * k;
   px(d, { left: x0, top: rowY[0] - ds * 2.2, gap: ds * 0.6 + "px" });
   d.querySelectorAll("i").forEach((i) => px(i, { width: ds, height: ds, background: CFG.lyrics.sungColor, boxShadow: `${2 * k}px ${2 * k}px 0 rgba(0,0,0,.5)` }));
+  // 3·2·1 숫자: 가로 화면은 첫 줄 왼쪽 빈자리(가사 글자와 같은 높이), 세로 화면은 첫 줄 바로 위
+  // Teko 굵게: 숫자 윗선 0.099em(NUM_TOP), 숫자 높이 약 0.6em / 가사 글자(BHS) 높이 = 글자 크기의 0.76
+  const cn = $("#count span"), csh = Math.max(2, 4 * k);
+  if (land) { const fz = kor * 1.3; px(cn, { fontSize: fz, left: "auto", right: W - (x0 - 80 * k), top: rowY[0] + kor * 0.38 - fz * 0.4 }); }
+  else { const fz = kor * 1.8; px(cn, { fontSize: fz, left: x0, right: "auto", top: rowY[0] - 30 * k - fz * 0.69 }); }
+  px(cn, { color: CFG.lyrics.sungColor, textShadow: `${csh}px ${csh}px 0 rgba(25,25,30,.78), 0 0 ${2 * k}px rgba(0,0,0,.55)` });
 
   // 음정 바 자리
   const pl = land ? CFG.pitchLane.landscape : CFG.pitchLane.portrait;
@@ -337,8 +343,10 @@ function src(buf, gain, when, offset) {
   return g;
 }
 
-async function start(fromT = 0) {
+async function start(fromT = 0, { keepScore = false, countTo = null } = {}) {
   const ctx = audio.ctx;
+  stopPreview();
+  audio.countTo = countTo; // 점프해 들어간 줄: 그 줄 앞에서도 3·2·1
   await ctx.resume();
   if (audio.paused && ctx.state === "suspended") await ctx.resume();
   stopSources();
@@ -351,7 +359,8 @@ async function start(fromT = 0) {
   } else {
     if (!takeBuf) popup("안내", "녹음 파일이 없어서 음정 자취 없이 재생합니다\n환경설정(메뉴) → 녹음 → 녹음 파일 고르기", 3);
   }
-  scorer.reset();
+  if (keepScore && fromT > 0) scorer.skipTo(Math.round(fromT / HOP)); // 앞으로 점프: 부른 점수는 두고 건너뛴 칸만 뺀다
+  else scorer.reset();
   scorePhase = { scheduled: false, final: null };
   const when = ctx.currentTime + 0.15;
   audio.outLat = ctx.outputLatency || ctx.baseLatency || 0;
@@ -379,7 +388,39 @@ function seekBy(d) {
   const t = Math.max(0, songTime() + d);
   if (MANUAL) return seekManual(t);
   if (mode === "live") stopRecording(false);
-  start(t);
+  start(t, { keepScore: d > 0 });
+}
+
+// ---------- 후렴 점프 · 간주 점프 (노래방 리모컨 단추) ----------
+const JUMP_LEAD = 3.2; // 뛴 곳에서 '3 2 1'을 보고 들어가게
+// 후렴 시작 = song.json 줄의 part가 chorus이고 앞 줄과 다른 덩어리(sec)인 줄
+function chorusStarts() {
+  const ls = SONG.lines || [], off = SONG.lyricOffset || 0, out = [];
+  ls.forEach((ln, i) => { if (ln.part === "chorus" && (i === 0 || ls[i - 1].part !== "chorus" || ls[i - 1].sec !== ln.sec)) out.push(ln.start + off); });
+  return out;
+}
+function nextLineStart(t) { const off = SONG.lyricOffset || 0; const ln = (SONG.lines || []).find((l) => l.start + off > t); return ln ? ln.start + off : null; }
+function inGap(t) { const n = nextLineStart(t); return n != null && n - t > JUMP_LEAD + 2.5 ? n : null; } // 지금이 전주·간주(가사까지 한참)면 다음 가사 시각
+function jumpTo(target, label) { // target = 들어갈 가사 줄 시작. 그 3.2초 전으로 가서 3·2·1
+  if (M.state !== "song" || MANUAL) return;
+  if (mode === "live") stopRecording(false);
+  M.popup = null;
+  start(Math.max(0, target - JUMP_LEAD), { keepScore: true, countTo: target });
+  if (M.current) flash(label, M.current, 1.8); // 위 띠에 잠깐(가운데 안내 상자는 가사를 가려서)
+}
+function jumpChorus() {
+  if (M.state !== "song") return;
+  const now = songTime(), cs = chorusStarts();
+  if (!cs.length) return popup("안내", "이 곡은 후렴 정보가 없습니다", 1.8);
+  const next = cs.find((c) => c - JUMP_LEAD > now + 0.5);
+  if (next == null) return popup("안내", "남은 후렴이 없습니다", 1.8);
+  jumpTo(next, "후렴 점프");
+}
+function jumpInterlude() {
+  if (M.state !== "song") return;
+  const n = inGap(songTime());
+  if (n == null) return popup("안내", "지금은 간주가 아닙니다", 1.5);
+  jumpTo(n, "간주 점프");
 }
 
 // ---------- 마이크 ----------
@@ -480,17 +521,24 @@ function render(t) {
     }
     le.fill.style.clipPath = `inset(-40% ${Math.max(0, le.korW - x)}px -40% -20px)`;
   }
-  // 카운트다운 점
+  // 가사 들어가기 전 카운트다운: 숫자 3·2·1(기본) 또는 점 4개
+  const cdStyle = CFG.lyrics.countdown || (CFG.lyrics.countdownDots ? "dots" : "off");
   const dots = $("#dots");
-  let nd = 0;
-  if (CFG.lyrics.countdownDots) for (const pg of pages) {
+  let nd = 0, num = 0;
+  if (cdStyle !== "off") for (const pg of pages) {
     if (t >= pg.show && t < pg.first && pg.first - pg.show >= 1.8) {
-      const span = Math.min(2.4, pg.first - pg.show);
-      nd = t < pg.first - span ? 4 : Math.ceil((4 * (pg.first - t)) / span);
+      if (cdStyle === "dots") { const span = Math.min(2.4, pg.first - pg.show); nd = t < pg.first - span ? 4 : Math.ceil((4 * (pg.first - t)) / span); }
+      else if (pg.first - t <= 3) num = Math.ceil(pg.first - t);
     }
   }
+  // 후렴·간주 점프로 들어간 줄(쪽 가운데 줄일 수도 있음)
+  // 단, 앞 줄을 아직 부르는 중이면 숫자는 안 띄움(어느 줄을 부를지 헷갈리지 않게)
+  if (cdStyle === "number" && audio.countTo != null && t < audio.countTo && audio.countTo - t <= 3 && !lineEls.some(({ ln }) => t >= ln.start - 0.1 && t < ln.end)) num = Math.ceil(audio.countTo - t);
   dots.style.visibility = nd ? "visible" : "hidden";
   dots.querySelectorAll("i").forEach((i, k) => (i.style.visibility = k < nd ? "inherit" : "hidden"));
+  const cnt = $("#count");
+  cnt.style.visibility = num && t < end ? "visible" : "hidden";
+  if (num) { const sp = cnt.firstElementChild, tx = String(num); if (sp.textContent !== tx) sp.textContent = tx; }
 
   drawLane(t);
   $("#livescore .num").textContent = String(scorer.liveScore).padStart(2, "0");
@@ -660,9 +708,57 @@ function drawNeon(ts) {
   g.filter = "none";
 }
 
+// ---------- 곡 미리듣기: 노래찾기에서 고른 곡(마우스를 올리거나 한 번 누른 곡)의 후렴 20초 ----------
+// 소리는 Web Audio로(아이폰·아이패드는 <audio> 음량을 못 바꿔서 서서히 키우고 줄이기가 안 됨)
+const PV = { want: null, since: 0, id: null, node: null, gain: null, bufs: new Map(), loading: null, blocked: false, touched: false };
+const PV_WAIT = 0.3, PV_VOL = 0.85;
+async function previewBuf(entry) {
+  if (PV.bufs.has(entry.id)) return PV.bufs.get(entry.id);
+  const b = await loadAudio(entry.preview);
+  PV.bufs.set(entry.id, b);
+  if (PV.bufs.size > 4) PV.bufs.delete(PV.bufs.keys().next().value); // 최근 4곡만 들고 있음(아이패드 메모리)
+  return b;
+}
+function stopPreview(fade = 0) {
+  const { node, gain } = PV;
+  PV.node = PV.gain = PV.id = null;
+  if (!node) return;
+  const ctx = audio.ctx, t = ctx.currentTime;
+  if (fade > 0) { gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(0, t + fade); try { node.stop(t + fade + 0.02); } catch (e) {} }
+  else { try { node.stop(); } catch (e) {} }
+}
+async function playPreview(entry) {
+  const ctx = audio.ctx;
+  if (ctx.state !== "running") { PV.blocked = true; return; } // 아직 한 번도 누르지 않음(브라우저가 소리를 막음)
+  PV.blocked = false;
+  stopPreview(0.25);
+  PV.id = entry.id;
+  const id = entry.id;
+  let buf;
+  try { buf = await previewBuf(entry); } catch (e) { console.warn(e); return; }
+  if (PV.id !== id || PV.want !== id) return; // 받는 동안 다른 곡으로 옮김
+  const s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + 0.02;
+  s.buffer = buf;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(PV_VOL, t + 0.4);
+  s.connect(g).connect(ctx.destination);
+  s.start(t);
+  s.onended = () => { if (PV.node === s) { PV.node = PV.gain = null; } }; // 끝까지 들으면 그대로 조용히(PV.id는 남겨 다시 안 틂)
+  PV.node = s; PV.gain = g;
+}
+// 매 프레임: 지금 들려줄 곡 = 노래찾기가 열려 있고, 사람이 직접 고른(마우스·손가락·화살표) 곡
+function syncPreview(now) {
+  const on = M.search && M.state !== "song" && !ST.open && !M.busy && PV.touched;
+  const entry = on ? searchRows()[M.search.sel] : null;
+  const want = entry && entry.preview ? entry.id : null;
+  if (want !== PV.want) { PV.want = want; PV.since = now; if (!want) stopPreview(0.3); }
+  if (want && PV.id !== want && now - PV.since >= PV_WAIT && !(PV.blocked && audio.ctx.state !== "running")) playPreview(entry);
+}
+function touchSel(i) { if (!M.search) return; PV.touched = true; if (i != null) M.search.sel = i; }
+
 // ---------- 루프 ----------
 function loop() {
   const now = performance.now() / 1000;
+  syncPreview(now);
   if (M.state === "song") {
     const t = songTime();
     micStep(t);
@@ -690,7 +786,7 @@ function machineView(now) {
   else if (M.state === "idle" && M.queue.length) v.bar = { label: "예약곡", no: M.queue[0].no, title: M.queue[0].title, artist: M.queue[0].artist };
   if (M.state === "song" && songTime() >= SONG.end && !v.bar) v.brand = false; // 점수 화면엔 자기 위 띠가 있음
   if (M.popup) v.popup = M.popup;
-  if (M.search) v.search = { rows: searchRows(), sel: M.search.sel, query: M.search.query };
+  if (M.search) { const rows = searchRows(); v.search = { rows, sel: M.search.sel, query: M.search.query, pv: !!PV.node && PV.id === rows[M.search.sel]?.id }; }
   if (ST.open) { v.settings = settingsView(); v.popup = M.popup && !M.popup.pause ? M.popup : null; }
   return v;
 }
@@ -773,6 +869,7 @@ function pressReserve() {
 function openSearch() {
   M.input = "";
   M.search = { sel: 0, query: "" };
+  PV.touched = false; // 목록을 막 열었을 땐 조용히 — 직접 고른 뒤부터 미리듣기
   const si = $("#searchInput"); si.value = "";
   if (!TOUCH) si.focus(); // 터치 기기는 검색칸을 눌렀을 때만 자판
 }
@@ -782,17 +879,23 @@ function searchPage(d) { // 한 쪽(9곡)씩 넘기기 — 리모컨 쪽 넘김 
   if (n <= per) return;
   const pages = Math.ceil(n / per), cur = Math.floor(M.search.sel / per);
   const next = (cur + d + pages) % pages;
-  M.search.sel = Math.min(n - 1, next * per);
+  touchSel(Math.min(n - 1, next * per));
 }
 function closeSearch() { M.search = null; $("#searchInput").blur(); }
 
 // ---------- 일시정지 안내 상자 (누를 수 있음) ----------
 function pausePopup() {
-  return { head: "일시정지", body: "", pause: true, until: 0,
-    chips: [["시작", "계속 부르기", "resume"], ["처음부터", "다시", "restart"], ["취소", "그만 부르기", "stop", "red"], ["메뉴", "환경설정", "menu"]] };
+  const t = songTime();
+  const chips = [["시작", "계속 부르기", "resume"], ["처음부터", "다시", "restart"]];
+  if (inGap(t) != null) chips.push(["간주", "건너뛰기", "interlude"]); // 전주·간주 중일 때만
+  if (chorusStarts().some((c) => c - JUMP_LEAD > t + 0.5)) chips.push(["후렴", "바로 가기", "chorus"]);
+  chips.push(["취소", "그만 부르기", "stop", "red"], ["메뉴", "환경설정", "menu"]);
+  return { head: "일시정지", body: "", pause: true, until: 0, chips };
 }
 function popupAct(act) {
   if (act === "resume") { if (audio.paused) togglePause(); }
+  else if (act === "chorus") jumpChorus();
+  else if (act === "interlude") jumpInterlude();
   else if (act === "restart") { M.popup = null; stopRecording(false); start(0); }
   else if (act === "stop") { M.popup = null; cancelSong(); }
   else if (act === "menu") openSettings();
@@ -915,10 +1018,21 @@ function bindUI() {
     if (act === "menu") return openSettings();
     if (act === "page") return searchPage(1);
     const row = e.target.closest(".row[data-i]");
-    if (row) { const i = Number(row.dataset.i); if (i === M.search.sel) pressStart(); else M.search.sel = i; }
+    if (row) {
+      const i = Number(row.dataset.i);
+      // 고른 곡을 한 번 더 누르면 시작. 단, 브라우저가 소리를 막아 미리듣기를 아직 못 들었으면(PC에서 처음 누름) 이번엔 미리듣기만
+      if (i === M.search.sel && PV.touched && !PV.blocked) pressStart();
+      else { PV.blocked = false; touchSel(i); PV.since = 0; }
+    }
     if (!TOUCH || e.target.closest(".q")) $("#searchInput").focus(); // 터치 기기는 검색칸(한글 가)을 눌러야 자판
   });
   if (TOUCH) { const pg = $("#search .foot .pg"); if (pg) pg.textContent = "쪽 넘김"; }
+  // 마우스를 곡 위에 올리면 그 곡을 고르고 미리듣기 (손가락 누름이 흉내 내는 마우스 움직임은 빼야 '한 번 누르면 고름'이 안 깨짐)
+  $("#search").addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || !M.search) return;
+    const row = e.target.closest(".row[data-i]");
+    if (row && (Number(row.dataset.i) !== M.search.sel || !PV.touched)) touchSel(Number(row.dataset.i)); // 처음 칠해진 첫 줄도 올리면 미리듣기
+  });
   // 곡 목록 쪽 넘김: 마우스 휠, 화면 위아래로 밀기
   let wheelAt = 0;
   $("#search").addEventListener("wheel", (e) => { e.preventDefault(); const now = performance.now(); if (now - wheelAt < 250 || Math.abs(e.deltaY) < 8) return; wheelAt = now; searchPage(e.deltaY > 0 ? 1 : -1); }, { passive: false });
@@ -985,10 +1099,10 @@ function bindUI() {
     // 노래 찾기: 글자는 숨은 입력칸으로(한글 조합), 나머지 키는 리모컨처럼
     if (M.search) {
       const rows = searchRows();
-      if (e.key === "ArrowDown") { e.preventDefault(); M.search.sel = Math.min(rows.length - 1, M.search.sel + 1); }
-      else if (e.key === "ArrowUp") { e.preventDefault(); M.search.sel = Math.max(0, M.search.sel - 1); }
-      else if (e.key === "PageDown") { e.preventDefault(); M.search.sel = Math.min(rows.length - 1, M.search.sel + 9); }
-      else if (e.key === "PageUp") { e.preventDefault(); M.search.sel = Math.max(0, M.search.sel - 9); }
+      if (e.key === "ArrowDown") { e.preventDefault(); touchSel(Math.min(rows.length - 1, M.search.sel + 1)); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); touchSel(Math.max(0, M.search.sel - 1)); }
+      else if (e.key === "PageDown") { e.preventDefault(); touchSel(Math.min(rows.length - 1, M.search.sel + 9)); }
+      else if (e.key === "PageUp") { e.preventDefault(); touchSel(Math.max(0, M.search.sel - 9)); }
       else if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); pressStart(); }
       else if ((e.key === "+" || e.code === "NumpadAdd") && !e.isComposing) { e.preventDefault(); pressReserve(); }
       else if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); closeSearch(); }
@@ -1006,6 +1120,8 @@ function bindUI() {
     if (e.code === "Space") { e.preventDefault(); togglePause(); }
     else if (e.key === "r" || e.key === "R" || e.key === "ㄱ") { M.popup = null; stopRecording(false); start(0); }
     else if (e.key === "s" || e.key === "S" || e.key === "ㄴ") { stopRecording(true); start(SONG.end - 0.05); }
+    else if (e.key === "c" || e.key === "C" || e.key === "ㅊ") jumpChorus();
+    else if (e.key === "j" || e.key === "J" || e.key === "ㅓ") jumpInterlude();
     else if (e.key === "ArrowRight") seekBy(5);
     else if (e.key === "ArrowLeft") seekBy(-5);
   });
@@ -1021,6 +1137,12 @@ window.karaoke = {
   get notes() { return notes; },
   get machine() { return { state: M.state, input: M.input, queue: M.queue.map((q) => q.no), search: M.search, current: M.current?.no, settings: ST.open ? { ...ST } : null, paused: audio.paused, mode, guide: CFG.guideVocalVolume, aspect: ASPECT }; },
   key: (k) => dispatchEvent(new KeyboardEvent("keydown", { key: k, code: k === " " ? "Space" : "" })),
+  get time() { return songTime(); },
+  get ctx() { return audio.ctx; },
+  get preview() { return { want: PV.want, id: PV.id, playing: !!PV.node, blocked: PV.blocked, ctx: audio.ctx?.state }; },
+  get countdown() { const c = $("#count"); return c.style.visibility === "visible" ? c.textContent : ""; },
+  get choruses() { return chorusStarts(); },
+  get scoreFrames() { return scorer ? { upto: scorer.upto, count: scorer.count } : null; },
   setUserFrames(fn) { for (let f = 0; f < totalFrames; f++) userFrames[f] = fn(f * HOP, scorer.target[f]); scorer.reset(); },
 };
 // 홈 화면 앱(PWA): 부른 곡은 기기에 남겨 둠. 렌더(한 장씩)·파일로 열 때는 안 씀

@@ -9,7 +9,7 @@
   "sungColor": "#FFA3FF",
   "altColor": "#FFEE4D",
   "romanization": true,
-  "countdownDots": true,
+  "countdown": "number",
   "leadSeconds": 3.5
  },
  "pitchLane": {

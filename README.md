@@ -19,14 +19,19 @@
 ## 부르는 법
 | 하고 싶은 것 | 손가락·마우스 | 키보드 (PC) |
 |---|---|---|
-| 곡 고르기 | 곡을 한 번 누르면 고르고, 한 번 더 누르면 시작 | ↑↓ 고르고 Enter |
+| 곡 고르기 | 곡을 한 번 누르면 고르고 미리듣기, 한 번 더 누르면 시작 | ↑↓ 고르고 Enter |
+| 미리듣기 | 곡을 한 번 누르기 / 마우스를 곡 위에 올리기 → 후렴 20초 | ↑↓로 고르면 바로 |
 | 다음 쪽 곡 보기 | 목록을 위아래로 밀기 / 아래 '쪽 넘김' | PageUp · PageDown |
 | 번호로 부르기 | | 번호 5자리 + Enter |
 | 예약 | 아래 '예약' | 번호 + `+` |
 | 곡 찾기 | 검색칸('한글 가')을 눌러 제목 입력 | Tab |
 | 일시정지 | 노래 중 화면 누르기 → 계속 / 처음부터 / 그만 / 환경설정 | Space |
+| 후렴 점프 | 일시정지 → **후렴 바로 가기** | C |
+| 간주 건너뛰기 | 전주·간주 중 일시정지 → **간주 건너뛰기** | J |
 | 환경설정 | 아래 '메뉴' | M |
 | 전체 화면 | 환경설정 → 화면 설정 | F |
+
+가사가 나오기 3초 전에는 **3·2·1** 숫자가 떠요. 후렴·간주 점프로 건너뛴 부분은 점수에서 빼니까 점수가 깎이지 않아요.
 
 환경설정에서 화면비(화면 맞춤·16:9·9:16 등), 마이크, 멜로디(원곡 보컬을 작게 같이 틀기), 내 녹음 저장을 바꿀 수 있어요.
 
@@ -50,10 +55,12 @@
 python -X utf8 tools/add_song.py 스템.zip my_song --number 52001 --title "제목" --artist "버전" --lyrics 가사.txt
 python -X utf8 tools/align_lyrics.py my_song          # 가사 낱말마다 시각 맞추기 (faster-whisper)
 python -X utf8 tools/precompute_pitch.py my_song      # 음정 막대 미리 계산 (Playwright)
+python -X utf8 tools/make_preview.py my_song          # 노래찾기 미리듣기 20초 (ffmpeg)
 ```
 
 - `가사.txt`는 화면에 나올 한 줄씩, 실제로 부른 순서대로 적어요. 후렴을 세 번 부르면 세 번 다 적어요.
 - 필요한 것: Python 3.10+, ffmpeg, `pip install faster-whisper librosa playwright` (+ `playwright install chromium`)
+- 후렴 점프·미리듣기를 쓰려면 `song.json`의 후렴 줄마다 `"part": "chorus"`, 덩어리 번호 `"sec"`를 넣어 주세요(1절 = 0, 1절 후렴 = 1 …). 없으면 미리듣기는 곡 35% 지점부터 나와요.
 - 맞춘 시각이 어긋난 줄은 `songs/my_song/song.json`의 `start`/`end` 숫자를 고치면 돼요.
 
 ## PC에서 직접 켜기

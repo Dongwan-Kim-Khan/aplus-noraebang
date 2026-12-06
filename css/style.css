@@ -46,6 +46,10 @@ body.hidecursor { cursor: none; }
 .line.right { text-align: right; }
 #dots { display: flex; }
 #dots i { display: block; border-radius: 50%; }
+#search .row .pv { position: absolute; top: 50%; transform: translateY(-50%); color: #fff; animation: pvpulse 1s ease-in-out infinite alternate; }
+@keyframes pvpulse { from { opacity: .45; } to { opacity: 1; } }
+#count { left: 0; top: 0; width: 100%; height: 100%; visibility: hidden; pointer-events: none; }
+#count span { position: absolute; font-family: "Teko", sans-serif; font-weight: 700; line-height: 1; white-space: nowrap; }
 
 /* 점수 화면 */
 #scorescreen { left: 0; top: 0; width: 100%; height: 100%; opacity: 0; }

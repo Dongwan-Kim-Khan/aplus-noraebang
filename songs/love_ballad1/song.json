@@ -25,7 +25,9 @@
      "start": 9.54,
      "end": 10.36
     }
-   ]
+   ],
+   "part": "verse",
+   "sec": 0
   },
   {
    "start": 13.13,
@@ -56,7 +58,9 @@
      "start": 15.36,
      "end": 16.8
     }
-   ]
+   ],
+   "part": "verse",
+   "sec": 0
   },
   {
    "start": 19.66,
@@ -87,7 +91,9 @@
      "start": 21.56,
      "end": 22.5
     }
-   ]
+   ],
+   "part": "verse",
+   "sec": 0
   },
   {
    "start": 22.5,
@@ -118,7 +124,9 @@
      "start": 24.84,
      "end": 26.64
     }
-   ]
+   ],
+   "part": "verse",
+   "sec": 0
   },
   {
    "start": 29.3,
@@ -144,7 +152,9 @@
      "start": 31.18,
      "end": 31.98
     }
-   ]
+   ],
+   "part": "chorus",
+   "sec": 1
   },
   {
    "start": 31.98,
@@ -170,7 +180,9 @@
      "start": 34.46,
      "end": 35.7
     }
-   ]
+   ],
+   "part": "chorus",
+   "sec": 1
   },
   {
    "start": 35.83,
@@ -211,7 +223,9 @@
      "start": 42.6,
      "end": 43.32
     }
-   ]
+   ],
+   "part": "chorus",
+   "sec": 1
   },
   {
    "start": 44.78,
@@ -247,7 +261,9 @@
      "start": 48.23,
      "end": 49.17
     }
-   ]
+   ],
+   "part": "chorus",
+   "sec": 1
   },
   {
    "start": 49.17,
@@ -273,7 +289,9 @@
      "start": 52.01,
      "end": 53.11
     }
-   ]
+   ],
+   "part": "verse",
+   "sec": 2
   },
   {
    "start": 53.88,
@@ -294,7 +312,9 @@
      "start": 54.75,
      "end": 57.21
     }
-   ]
+   ],
+   "part": "verse",
+   "sec": 2
   },
   {
    "start": 57.92,
@@ -315,7 +335,9 @@
      "start": 60.93,
      "end": 62.69
     }
-   ]
+   ],
+   "part": "verse",
+   "sec": 2
   },
   {
    "start": 64.96,
@@ -346,7 +368,9 @@
      "start": 68.27,
      "end": 70.07
     }
-   ]
+   ],
+   "part": "verse",
+   "sec": 2
   },
   {
    "start": 71.58,
@@ -372,7 +396,9 @@
      "start": 73.61,
      "end": 74.35
     }
-   ]
+   ],
+   "part": "chorus",
+   "sec": 3
   },
   {
    "start": 74.35,
@@ -398,7 +424,9 @@
      "start": 76.81,
      "end": 77.93
     }
-   ]
+   ],
+   "part": "chorus",
+   "sec": 3
   },
   {
    "start": 80.59,
@@ -439,7 +467,9 @@
      "start": 84.95,
      "end": 85.65
     }
-   ]
+   ],
+   "part": "chorus",
+   "sec": 3
   },
   {
    "start": 87.19,
@@ -475,7 +505,9 @@
      "start": 90.59,
      "end": 91.59
     }
-   ]
+   ],
+   "part": "chorus",
+   "sec": 3
   },
   {
    "start": 92.01,
@@ -496,7 +528,9 @@
      "start": 93.15,
      "end": 94.35
     }
-   ]
+   ],
+   "part": "outro",
+   "sec": 4
   },
   {
    "start": 94.35,
@@ -512,7 +546,9 @@
      "start": 95.67,
      "end": 97.27
     }
-   ]
+   ],
+   "part": "outro",
+   "sec": 4
   }
  ],
  "number": "51001",
@@ -533,5 +569,6 @@
  "vocal": "vocal.mp3",
  "background": "../../assets/bg_default.mp4",
  "end": 106.816,
- "pitch": "pitch.json"
+ "pitch": "pitch.json",
+ "preview": "preview.mp3"
 }

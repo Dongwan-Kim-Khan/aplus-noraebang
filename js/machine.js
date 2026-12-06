@@ -61,7 +61,7 @@ export function layoutMachine(W, H, appName) {
 }
 
 // view = { bar: {label, key?, no, title, artist, caret?} | null, popup: {head, body, chip?} | null,
-//          search: {rows:[{no,title,artist}], sel, query} | null, brand: bool, queue: n }
+//          search: {rows:[{no,title,artist}], sel, query, pv(고른 곡 미리듣기 중)} | null, brand: bool, queue: n }
 export function renderMachine(v) {
   const bar = $("#nowbar");
   if (v.bar) {
@@ -99,7 +99,7 @@ export function renderMachine(v) {
   const sr = $("#search");
   if (v.search) {
     sr.style.visibility = "visible";
-    const { rows, sel, query } = v.search;
+    const { rows, sel, query, pv } = v.search;
     $(".q .qt", sr).textContent = query || "";
     const c = G.col;
     const page = Math.floor(Math.max(0, sel) / G.rows);
@@ -110,7 +110,8 @@ export function renderMachine(v) {
       return `<div class="row${on ? " on" : ""}" data-i="${page * G.rows + i}" style="top:${i * c.rowH + 2}px;height:${c.rowH}px">` +
         `<span class="n" style="width:${c.num}px;font-size:${c.numFont}px">${esc(r.no)}</span>` +
         `<span class="t" style="left:${c.title}px;width:${c.artist - c.title - 20}px;font-size:${c.font}px">${hl(r.title, query)}</span>` +
-        `<span class="a" style="left:${c.artist}px;right:20px;font-size:${c.font}px">${hl(r.artist, query)}</span></div>`;
+        `<span class="a" style="left:${c.artist}px;right:20px;font-size:${c.font}px">${hl(r.artist, query)}</span>` +
+        (on && pv ? `<span class="pv" style="font-size:${c.font * 0.8}px;right:${c.font * 0.45}px">♪</span>` : "") + `</div>`; // 미리듣기 나오는 중
     }).join("") + (rows.length ? "" : `<div class="row empty" style="top:2px;height:${c.rowH}px"><span class="t" style="left:${c.title}px;font-size:${c.font}px">찾는 노래가 없습니다</span></div>`);
     if (list._html !== html) { list.innerHTML = html; list._html = html; } // 바뀔 때만 다시 그림(마우스 클릭이 끊기지 않게)
   } else sr.style.visibility = "hidden";
