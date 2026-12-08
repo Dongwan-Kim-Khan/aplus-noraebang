@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-labelledby="t d">
+<title id="t">에쁠노래방</title>
+<desc id="d">노래방 화면을 그린 그림. 위에 이름 에쁠노래방과 설명, 가운데에 음정 막대와 지금 선 세로줄, 아래에 가사 한 줄, 오른쪽 위에 실시간 점수.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A3FA8"/><stop offset="1" stop-color="#0C1242"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFA3FF" stop-opacity=".35"/><stop offset="1" stop-color="#FFA3FF" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="470" rx="26" fill="url(#bg)"/>
+<circle cx="1010" cy="110" r="190" fill="url(#glow)"/>
+<g font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Segoe UI',sans-serif">
+<text x="64" y="62" font-size="22" font-weight="700" fill="#FFEE4D" letter-spacing="1">공부한 걸 노래로 부르는 브라우저 노래방</text>
+<text x="60" y="152" font-size="88" font-weight="900" fill="#FFFFFF">에쁠노래방</text>
+<text x="64" y="196" font-size="26" fill="#D6DBFF">마이크로 부르면 음정 막대와 실시간 점수가 나와요</text>
+<g transform="translate(900 52)">
+<rect width="236" height="112" rx="20" fill="#0C1242" fill-opacity=".7" stroke="#FFA3FF" stroke-width="2"/>
+<text x="24" y="38" font-size="20" font-weight="700" fill="#FFA3FF">실시간 점수</text>
+<text x="212" y="96" font-size="68" font-weight="900" fill="#FFFFFF" text-anchor="end">87</text>
+</g>
+<rect x="64" y="226" width="1072" height="150" rx="20" fill="#0C1242" fill-opacity=".55"/>
+<g stroke="#FFFFFF" stroke-opacity=".12" stroke-width="2"><line x1="64" y1="262" x2="1136" y2="262"/><line x1="64" y1="300" x2="1136" y2="300"/><line x1="64" y1="338" x2="1136" y2="338"/></g>
+<rect x="70" y="310" width="80" height="22" rx="11" fill="#FFA3FF"/>
+<rect x="160" y="290" width="64" height="22" rx="11" fill="#FFA3FF"/>
+<rect x="234" y="270" width="92" height="22" rx="11" fill="#FFA3FF"/>
+<rect x="336" y="270" width="70" height="22" rx="11" fill="#FFEE4D" fill-opacity=".08" stroke="#FFEE4D" stroke-width="2"/>
+<rect x="416" y="296" width="110" height="22" rx="11" fill="#FFEE4D" fill-opacity=".08" stroke="#FFEE4D" stroke-width="2"/>
+<rect x="536" y="276" width="74" height="22" rx="11" fill="#FFEE4D" fill-opacity=".08" stroke="#FFEE4D" stroke-width="2"/>
+<rect x="620" y="252" width="96" height="22" rx="11" fill="#FFEE4D" fill-opacity=".08" stroke="#FFEE4D" stroke-width="2"/>
+<rect x="726" y="272" width="84" height="22" rx="11" fill="#FFEE4D" fill-opacity=".08" stroke="#FFEE4D" stroke-width="2"/>
+<rect x="820" y="300" width="120" height="22" rx="11" fill="#FFEE4D" fill-opacity=".08" stroke="#FFEE4D" stroke-width="2"/>
+<rect x="950" y="286" width="70" height="22" rx="11" fill="#FFEE4D" fill-opacity=".08" stroke="#FFEE4D" stroke-width="2"/>
+<rect x="1030" y="262" width="100" height="22" rx="11" fill="#FFEE4D" fill-opacity=".08" stroke="#FFEE4D" stroke-width="2"/>
+
+<rect x="326" y="236" width="8" height="130" rx="4" fill="#FFFFFF"/>
+<circle cx="330" cy="236" r="9" fill="#FFFFFF"/>
+<text x="64" y="406" font-size="18" fill="#9AA4E8" visibility="hidden">.</text>
+<text x="600" y="432" font-size="46" font-weight="900" text-anchor="middle"><tspan fill="#FFA3FF">사랑한다 말할수록 </tspan><tspan fill="#FFFFFF">값이 떨어져</tspan></text>
+<text x="64" y="436" font-size="20" fill="#9AA4E8">예시 그림</text>
+</g></svg>
