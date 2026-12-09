@@ -61,7 +61,7 @@ body.hidecursor { cursor: none; }
 #scorescreen .tagline .nm { display: inline-flex; align-items: center; justify-content: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: #ff6a1f; color: #fff; font-weight: 800; }
 #scorescreen .ticker { background: rgba(0,0,0,.93); color: #fff; display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
 #scorescreen .msg { text-align: right; white-space: nowrap; }
-#scorescreen .msg .l1 { color: #f2f2f2; font-weight: 300; line-height: 1.12; letter-spacing: -.02em; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+#scorescreen .msg .l1 { color: #f6f6f6; font-family: "BHS", sans-serif; line-height: 1.12; text-shadow: 0 2px 8px rgba(0,0,0,.5); } /* 12/9 첫 줄이 얇은 시스템 글꼴로 떨어져 둘째 줄(BHS)과 따로 놀았음 → 같은 BHS(앱에 들어 있는 글꼴)로 */
 #scorescreen .msg .l2 { color: #A6F23A; font-family: "BHS", sans-serif; line-height: 1.12; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
 #scorescreen .num { white-space: nowrap; }
 #scorescreen .num span { position: absolute; right: 0; top: 0; font-family: "Teko", sans-serif; font-weight: 700; line-height: 1; letter-spacing: -.01em; }
@@ -277,3 +277,11 @@ body.hidecursor { cursor: none; }
 #maker .done .qm i { font-style: normal; display: inline-flex; align-items: center; justify-content: center; width: 1.15em; height: 1.15em; border-radius: .25em; background: #10287a; color: #fff; font-size: .72em; }
 #maker .done .skip { font-size: .66em; color: #8a93a6; }
 #maker .ft .note { margin-right: auto; align-self: center; font-size: .66em; color: #8a93a6; }
+/* 처음 열 때 랜딩 로고 (12/9, Antigravity가 만든 logo_candidates/logo_2 → 남색 배경을 빼서 투명 PNG) */
+#splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vmin;
+  background: radial-gradient(ellipse at 50% 45%, #33358a 0%, #1d236a 38%, #0C1242 75%); transition: opacity .55s ease; cursor: pointer; }
+#splash img { width: min(56vmin, 470px); height: auto; opacity: 0; transform: scale(.92); transition: opacity .5s ease, transform .7s cubic-bezier(.2,.9,.3,1.25); }
+#splash p { margin: 0; font-family: "Noto Sans KR", sans-serif; font-weight: 500; font-size: max(15px, 2.6vmin); color: #d6dbff; letter-spacing: .02em; opacity: 0; transition: opacity .6s ease .35s; }
+#splash.in img { opacity: 1; transform: none; }
+#splash.in p { opacity: .85; }
+#splash.out { opacity: 0; pointer-events: none; }

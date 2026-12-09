@@ -7,8 +7,11 @@ export function foldDistance(user, target) {
 }
 
 export class Scorer {
-  constructor(notes, totalFrames, cfg) {
+  // mask(선택): 칸마다 1 = 마이크 검출기(pitchy)도 원곡에서 음정을 잡는 칸. 악보 블록은 음절 전체(자음·쉼 포함)를 덮어서, 마이크가 음정을 못 잡는 조용한 칸까지 채점하면
+  // 정확히 불러도 절반이 '못 불렀음'이 된다(12/9 sunk_cost 가짜 마이크 측정: 블록 전체 맞힘 83% → 그런 칸만 92%, 못 잡은 칸 14% → 6%). 마스크 밖 칸은 채점하지 않고, 막대 색은 앞 칸을 따른다.
+  constructor(notes, totalFrames, cfg, mask = null) {
     this.cfg = cfg;
+    this.mask = mask;
     this.target = new Float32Array(totalFrames).fill(NaN);
     for (const n of notes) {
       n.hit = new Uint8Array(Math.max(1, Math.round((n.end - n.start) / HOP)));
@@ -33,12 +36,14 @@ export class Scorer {
     for (let f = this.upto; f < end; f++) {
       const t = this.target[f];
       if (Number.isNaN(t)) continue;
+      if (this.mask && !this.mask[f]) { if (this.lastMark === 2) this.markNote(f, 2); continue; }
       this.count++;
       const u = user[f];
       let mark = 0;
       if (!Number.isNaN(u)) {
         if (Math.abs(foldDistance(u, t)) <= tol) { this.sum += 1; mark = 2; } else { this.sum += offCredit; mark = 1; }
       }
+      this.lastMark = mark;
       if (mark) this.markNote(f, mark);
     }
     this.upto = Math.max(this.upto, end);
