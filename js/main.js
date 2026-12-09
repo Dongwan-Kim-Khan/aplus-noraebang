@@ -61,7 +61,8 @@ async function init() {
   const boot = (s) => { window.__boot = s; }; // 첫 화면이 안 뜰 때 어느 단계에서 멈췄는지(splash.js가 보여 줌, 12/9 아이패드 검정 화면)
   const upTo = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]); // 기기에 따라 안 끝나는 대기(글꼴·저장소)는 시간 제한
   boot("글꼴");
-  await upTo(Promise.all([document.fonts.load('128px "BHS"', "가a"), document.fonts.load('700 50px "NotoKR", "Noto Sans KR"', "가a"), document.fonts.load('300 50px "NotoKR", "Noto Sans KR"', "가a"), document.fonts.load('500 50px "NotoKR", "Noto Sans KR"', "가a"), document.fonts.load('700 50px "Teko"', "0123456789")]), 4000);
+  // 글꼴 하나가 실패해도(기기에 없는 글꼴 = Safari NetworkError) 멈추지 않음: 실패는 기본 글꼴로
+  await upTo(Promise.all([['128px "BHS"', "가a"], ['700 50px "NotoKR", "Noto Sans KR"', "가a"], ['300 50px "NotoKR", "Noto Sans KR"', "가a"], ['500 50px "NotoKR", "Noto Sans KR"', "가a"], ['700 50px "Teko"', "0123456789"]].map(([f, tx]) => document.fonts.load(f, tx).catch((e) => console.warn("글꼴", f, e)))), 4000);
   boot("설정");
   CFG = await loadJSON("config.json");
   if (qs.get("force")) CFG.scoring.forceScore = Number(qs.get("force"));
@@ -777,6 +778,8 @@ function applyGuide(nowT) { // 원곡 보컬 크기 + 퀴즈 구간 0 (악기 �
 // ---------- 멜로디 가이드: 없음 · 악기 · 원곡 보컬 ----------
 const vocalVol = () => (LISTEN ? LISTEN_VOCAL : CFG.melodyMode === "vocal" ? CFG.guideVocalVolume : 0);
 const LISTEN_VOCAL = 0.9; // 듣기: 원곡 보컬 크게(반주는 1)
+// 끝에 점수 화면: 부르기 모드, 또는 듣기 모드라도 주소에 ?force=점수 가 있으면(릴스 촬영용: 마이크 없이 원곡 듣고 그 점수로 끝남)
+const scoreAtEnd = () => !!notes.length && (!LISTEN || CFG.scoring.forceScore != null);
 const melodyOn = () => !LISTEN && CFG.melodyMode === "instrument" && !!bars && NJ && !!audio.buf.mr;
 function stopMelody() { const m = audio.melody; audio.melody = null; if (!m) return; for (const n of m.nodes) { try { n.stop(); } catch (e) {} } try { m.master.disconnect(); } catch (e) {} }
 function startMelody(fromT) { // fromT = 곡 시각(초). 이 시각부터의 음을 걸어 둔다
@@ -876,7 +879,7 @@ function render(t) {
   $("#livescore").style.visibility = laneOn && !LISTEN ? "visible" : "hidden";
   $("#lane").style.visibility = laneOn ? "visible" : "hidden";
 
-  renderScore(notes.length && !LISTEN ? t - end : -1);
+  renderScore(scoreAtEnd() ? t - end : -1);
 }
 
 // ---------- 악보 가이드 (노래방 기계처럼 음표 블록 + 음절 글자) ----------
@@ -1214,7 +1217,7 @@ function loop() {
     micStep(t);
     if (quizActive()) { quizTick(t); if (QUIZ.recog && t > SONG.end) recogStop(); }
     render(t);
-    if (audio.playing && !audio.paused && t > SONG.end + (notes.length && !LISTEN ? CFG.machine.scoreHoldSeconds : 0.8)) finishSong();
+    if (audio.playing && !audio.paused && t > SONG.end + (scoreAtEnd() ? CFG.machine.scoreHoldSeconds : 0.8)) finishSong();
   }
   $("#songview").style.display = M.state === "song" ? "" : "none"; // visibility는 안의 visible이 이겨서 display로
   renderMachine(machineView(now));

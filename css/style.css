@@ -1,6 +1,6 @@
 @font-face { font-family: "BHS"; src: url("../fonts/BlackHanSans-Regular.ttf") format("truetype"); font-display: block; }
 @font-face { font-family: "Teko"; src: url("../fonts/Teko-VF.ttf") format("truetype"); font-weight: 300 700; font-display: block; }
-@font-face { font-family: "NotoKR"; src: local("Noto Sans KR"), local("NotoSansKR-VF"); font-weight: 100 900; font-display: block; }
+@font-face { font-family: "NotoKR"; src: local("Noto Sans KR"), local("NotoSansKR-VF"), url("../fonts/NotoSansKR-sub.woff2") format("woff2"); font-weight: 100 900; font-display: block; } /* 12/9 아이패드엔 Noto Sans KR이 없어 local만이면 글꼴 대기가 NetworkError로 실패 → 검정 화면 */
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
