@@ -1,0 +1,530 @@
+{
+ "lyricOffset": 0.0,
+ "lines": [
+  {
+   "start": 3.74,
+   "end": 6.85,
+   "words": [
+    {
+     "text": "새벽",
+     "start": 3.74,
+     "end": 4.06
+    },
+    {
+     "text": "두",
+     "start": 4.14,
+     "end": 4.27
+    },
+    {
+     "text": "시",
+     "start": 4.27,
+     "end": 4.61
+    },
+    {
+     "text": "비",
+     "start": 4.61,
+     "end": 5.09
+    },
+    {
+     "text": "오는",
+     "start": 5.09,
+     "end": 5.73
+    },
+    {
+     "text": "창가에",
+     "start": 5.73,
+     "end": 6.85
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 9.01,
+   "end": 13.46,
+   "words": [
+    {
+     "text": "네",
+     "start": 9.01,
+     "end": 9.18
+    },
+    {
+     "text": "가격이",
+     "start": 9.18,
+     "end": 10.34
+    },
+    {
+     "text": "올랐대",
+     "start": 10.34,
+     "end": 11.34
+    },
+    {
+     "text": "소문이",
+     "start": 11.34,
+     "end": 12.68
+    },
+    {
+     "text": "들려",
+     "start": 12.68,
+     "end": 13.46
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 15.02,
+   "end": 19.77,
+   "words": [
+    {
+     "text": "올라도",
+     "start": 15.02,
+     "end": 15.67
+    },
+    {
+     "text": "올라도",
+     "start": 15.67,
+     "end": 17.37
+    },
+    {
+     "text": "난",
+     "start": 17.37,
+     "end": 17.93
+    },
+    {
+     "text": "그대로야",
+     "start": 17.93,
+     "end": 19.77
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 20.72,
+   "end": 23.99,
+   "words": [
+    {
+     "text": "수요량은",
+     "start": 20.72,
+     "end": 21.97
+    },
+    {
+     "text": "줄지가",
+     "start": 21.97,
+     "end": 23.13
+    },
+    {
+     "text": "않아",
+     "start": 23.17,
+     "end": 23.99
+    }
+   ],
+   "part": "verse",
+   "sec": 0
+  },
+  {
+   "start": 26.81,
+   "end": 30.61,
+   "words": [
+    {
+     "text": "가격이",
+     "start": 26.81,
+     "end": 27.65
+    },
+    {
+     "text": "올라도",
+     "start": 27.65,
+     "end": 28.37
+    },
+    {
+     "text": "난",
+     "start": 28.37,
+     "end": 28.97
+    },
+    {
+     "text": "네게",
+     "start": 28.97,
+     "end": 29.65
+    },
+    {
+     "text": "가",
+     "start": 29.65,
+     "end": 30.61
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 30.61,
+   "end": 36.67,
+   "words": [
+    {
+     "text": "아파도",
+     "start": 30.61,
+     "end": 33.53
+    },
+    {
+     "text": "아파도",
+     "start": 33.53,
+     "end": 34.39
+    },
+    {
+     "text": "줄지",
+     "start": 34.39,
+     "end": 35.37
+    },
+    {
+     "text": "않는",
+     "start": 35.37,
+     "end": 35.87
+    },
+    {
+     "text": "마음",
+     "start": 35.87,
+     "end": 36.67
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 36.67,
+   "end": 43.15,
+   "words": [
+    {
+     "text": "수요곡선은",
+     "start": 36.67,
+     "end": 40.75
+    },
+    {
+     "text": "가파르게",
+     "start": 40.75,
+     "end": 41.89
+    },
+    {
+     "text": "서",
+     "start": 41.89,
+     "end": 42.59
+    },
+    {
+     "text": "있고",
+     "start": 42.59,
+     "end": 43.15
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 43.15,
+   "end": 48.19,
+   "words": [
+    {
+     "text": "내",
+     "start": 43.15,
+     "end": 44.89
+    },
+    {
+     "text": "마음은",
+     "start": 44.89,
+     "end": 45.95
+    },
+    {
+     "text": "비탄력적",
+     "start": 45.95,
+     "end": 48.19
+    }
+   ],
+   "part": "chorus",
+   "sec": 1
+  },
+  {
+   "start": 51.74,
+   "end": 54.83,
+   "words": [
+    {
+     "text": "다른",
+     "start": 51.74,
+     "end": 51.99
+    },
+    {
+     "text": "사람은",
+     "start": 51.99,
+     "end": 53.05
+    },
+    {
+     "text": "탄력적이래",
+     "start": 53.05,
+     "end": 54.83
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 56.11,
+   "end": 61.35,
+   "words": [
+    {
+     "text": "조금만",
+     "start": 56.11,
+     "end": 57.49
+    },
+    {
+     "text": "비싸도",
+     "start": 57.49,
+     "end": 58.59
+    },
+    {
+     "text": "금방",
+     "start": 58.59,
+     "end": 59.45
+    },
+    {
+     "text": "돌아선다고",
+     "start": 59.45,
+     "end": 61.35
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 62.29,
+   "end": 68.29,
+   "words": [
+    {
+     "text": "대체재",
+     "start": 62.29,
+     "end": 64.03
+    },
+    {
+     "text": "없는",
+     "start": 64.03,
+     "end": 64.79
+    },
+    {
+     "text": "밤",
+     "start": 64.79,
+     "end": 65.51
+    },
+    {
+     "text": "너뿐이라서",
+     "start": 65.51,
+     "end": 68.29
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 68.29,
+   "end": 72.25,
+   "words": [
+    {
+     "text": "나는",
+     "start": 68.29,
+     "end": 68.89
+    },
+    {
+     "text": "오늘도",
+     "start": 68.89,
+     "end": 69.65
+    },
+    {
+     "text": "대가를",
+     "start": 69.65,
+     "end": 71.45
+    },
+    {
+     "text": "치러",
+     "start": 71.45,
+     "end": 72.25
+    }
+   ],
+   "part": "verse",
+   "sec": 2
+  },
+  {
+   "start": 74.8,
+   "end": 78.63,
+   "words": [
+    {
+     "text": "가격이",
+     "start": 74.8,
+     "end": 75.63
+    },
+    {
+     "text": "올라도",
+     "start": 75.63,
+     "end": 76.34
+    },
+    {
+     "text": "난",
+     "start": 76.35,
+     "end": 76.99
+    },
+    {
+     "text": "네게",
+     "start": 76.99,
+     "end": 77.69
+    },
+    {
+     "text": "가",
+     "start": 77.69,
+     "end": 78.63
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 78.63,
+   "end": 84.67,
+   "words": [
+    {
+     "text": "아파도",
+     "start": 78.63,
+     "end": 81.55
+    },
+    {
+     "text": "아파도",
+     "start": 81.55,
+     "end": 82.49
+    },
+    {
+     "text": "줄지",
+     "start": 82.49,
+     "end": 83.33
+    },
+    {
+     "text": "않는",
+     "start": 83.33,
+     "end": 83.87
+    },
+    {
+     "text": "마음",
+     "start": 83.87,
+     "end": 84.67
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 84.67,
+   "end": 91.15,
+   "words": [
+    {
+     "text": "수요곡선은",
+     "start": 84.67,
+     "end": 88.83
+    },
+    {
+     "text": "가파르게",
+     "start": 88.83,
+     "end": 89.91
+    },
+    {
+     "text": "서",
+     "start": 89.91,
+     "end": 90.61
+    },
+    {
+     "text": "있고",
+     "start": 90.61,
+     "end": 91.15
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 92.32,
+   "end": 96.19,
+   "words": [
+    {
+     "text": "내",
+     "start": 92.32,
+     "end": 92.89
+    },
+    {
+     "text": "마음은",
+     "start": 92.89,
+     "end": 93.99
+    },
+    {
+     "text": "비탄력적",
+     "start": 93.99,
+     "end": 96.19
+    }
+   ],
+   "part": "chorus",
+   "sec": 3
+  },
+  {
+   "start": 98.98,
+   "end": 101.93,
+   "words": [
+    {
+     "text": "가격은",
+     "start": 98.98,
+     "end": 99.99
+    },
+    {
+     "text": "상관없어",
+     "start": 99.99,
+     "end": 101.93
+    }
+   ],
+   "part": "outro",
+   "sec": 4
+  },
+  {
+   "start": 105.0,
+   "end": 108.42,
+   "words": [
+    {
+     "text": "오늘도",
+     "start": 105.0,
+     "end": 105.61
+    },
+    {
+     "text": "네게",
+     "start": 107.3,
+     "end": 107.56
+    },
+    {
+     "text": "가",
+     "start": 107.56,
+     "end": 108.42
+    }
+   ],
+   "part": "outro",
+   "sec": 4
+  }
+ ],
+ "number": "52014",
+ "title": "비탄력적",
+ "subtitle": "",
+ "artist": "몽환 R&B",
+ "info": [
+  [
+   "작사",
+   "에쁠노래방"
+  ],
+  [
+   "작곡",
+   "Flow Music (AI)"
+  ]
+ ],
+ "mr": "mr.mp3",
+ "vocal": "vocal.mp3",
+ "background": "../../assets/bg_default.mp4",
+ "end": 111.669,
+ "pitch": "pitch.json",
+ "notes": "notes.json",
+ "preview": "preview.mp3"
+}
