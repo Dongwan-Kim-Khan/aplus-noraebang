@@ -570,5 +570,6 @@
  "background": "../../assets/bg_default.mp4",
  "end": 110.506,
  "pitch": "pitch.json",
- "preview": "preview.mp3"
+ "preview": "preview.mp3",
+ "notes": "notes.json"
 }

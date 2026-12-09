@@ -207,3 +207,73 @@ body.hidecursor { cursor: none; }
 #maker .sync .hold.on { background: #ffd6f7; border-color: #e85bd8; color: #a02a90; }
 #maker .done p { margin: 0 0 .4em; line-height: 1.5; }
 
+
+/* 퀴즈 모드: 가사 줄 안 정답 자리 = 두 보기 상자(안 켜면 안 보임). 크기는 전부 가사 글자(em) 기준 */
+.line .qph { display: inline-block; height: .1em; }
+.line .qbox { position: absolute; top: -.45em; height: 1.70em; display: flex; flex-direction: column; align-items: stretch; gap: .04em; padding: 0 .08em; text-shadow: none; pointer-events: none; } /* 보기 둘을 위아래로: 글자 가운데(.42em) 기준 */
+.line .qo { position: relative; display: flex; align-items: center; justify-content: center; flex: 1 1 0; font-size: .76em; line-height: 1; letter-spacing: 0; white-space: nowrap; color: #fff;
+  background: linear-gradient(180deg, rgba(22,56,150,.9), rgba(8,26,96,.9)); border: .09em solid rgba(170,215,255,.95); border-radius: .3em; pointer-events: auto; cursor: pointer; transition: none; }
+.line .qbox.live .qo { border-color: #ffd0ff; box-shadow: 0 0 .35em rgba(255,163,255,.9); }
+.line .qo .mk { display: none; position: absolute; right: -.4em; top: 50%; transform: translateY(-50%); width: .62em; height: .62em; border-radius: 50%; border: .05em solid #fff; box-shadow: 0 .04em .12em rgba(0,0,0,.5); }
+.line .qo.ok { background: linear-gradient(180deg, rgba(44,170,92,.96), rgba(16,110,56,.96)); border-color: #b9ffcf; box-shadow: 0 0 .3em rgba(120,255,170,.8); }
+.line .qo.ok .mk { display: block; background: #2fc46b; }
+.line .qo.ok .mk::after { content: ""; position: absolute; left: .19em; top: .07em; width: .13em; height: .27em; border: solid #fff; border-width: 0 .06em .06em 0; transform: rotate(45deg); }
+.line .qo.bad { background: linear-gradient(180deg, rgba(220,56,64,.96), rgba(140,18,32,.96)); border-color: #ffc4c4; }
+.line .qo.bad .mk { display: block; background: #e23a45; }
+.line .qo.bad .mk::before, .line .qo.bad .mk::after { content: ""; position: absolute; left: .13em; top: .07em; width: .06em; height: .35em; background: #fff; transform: rotate(45deg); }
+.line .qo.bad .mk::after { transform: rotate(-45deg); }
+.line .qo.miss { background: linear-gradient(180deg, rgba(150,156,170,.95), rgba(98,104,120,.95)); border-color: #dfe3ec; color: #f4f6fa; }
+.line .qo.dim { opacity: .35; }
+.line .qo.sung .qt { color: transparent; background: linear-gradient(90deg, #ffa3ff var(--p, 0%), #fff var(--p, 0%)); -webkit-background-clip: text; background-clip: text; }
+.line .qo.sung { border-color: #ffa3ff; }
+.line .qo.sung.ok { border-color: #b9ffcf; } .line .qo.sung.bad { border-color: #ffc4c4; }
+.line .qo .ab { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.08em; height: 1.08em; margin-right: .2em; border-radius: .22em; background: #fff; color: #10287a; font-size: .74em; font-weight: 400; line-height: 1; box-shadow: 0 .05em .1em rgba(0,0,0,.35); }
+.line .qo.ok .ab { color: #0f6b35; } .line .qo.bad .ab { color: #a3121f; } .line .qo.miss .ab { color: #5a6070; }
+#livescore .qt { font-weight: 700; color: #ffd0ff; letter-spacing: -.02em; line-height: 1; display: none; }
+#scorescreen .qline { color: #bfeaff; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; visibility: hidden; text-shadow: 0 2px 8px rgba(0,0,0,.55); }
+/* 노래 추가 → 저장 화면 + 퀴즈 만들기 (12/9) */
+#maker .done { overflow-y: auto; gap: .7em !important; }
+#maker .done .sum { flex: none; display: flex; align-items: center; gap: .5em; font-weight: 700; color: #2d2d33; }
+#maker .done .sum .no { margin-left: auto; font-weight: 400; font-size: .8em; color: #6a7290; background: #e6ebf5; padding: .2em .7em; border-radius: 1em; }
+#maker .done .sum .no b { color: #2c56ad; }
+#maker .done .ck { display: inline-flex; align-items: center; justify-content: center; width: 1.3em; height: 1.3em; border-radius: 50%; background: #22a35a; color: #fff; font-style: normal; font-size: .8em; flex: none; }
+#maker .done .quiz { flex: none; display: flex; flex-direction: column; gap: .7em; padding: .9em 1em 1em; border-radius: .6em; background: #fff; box-shadow: 0 1px 3px rgba(30,40,80,.12), 0 0 0 1px #dfe4ee; }
+#maker .done .quiz header { display: flex; align-items: flex-start; gap: .8em; }
+#maker .done .quiz header > div { flex: 1; min-width: 0; }
+#maker .done .quiz h3 { margin: 0; font-size: 1.05em; color: #23284a; }
+#maker .done .quiz header p { margin: .15em 0 0; font-size: .72em; color: #6a7290; line-height: 1.4; }
+#maker .done .quiz .opt { flex: none; font-size: .62em; color: #a02a90; background: #ffe6fa; border-radius: 1em; padding: .25em .8em; }
+#maker .done .steps { display: grid; grid-template-columns: 1fr; gap: .5em; }
+#maker.land .done .steps { grid-template-columns: repeat(3, 1fr); }
+#maker .done .st { display: flex; align-items: center; gap: .6em; padding: .55em .7em; border-radius: .5em; background: #f4f6fb; border: 1.5px solid #e1e6f0; min-width: 0; }
+#maker.land .done .st { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; align-items: center; column-gap: .55em; row-gap: .5em; padding: .6em .75em .7em; }
+#maker.land .done .st > button, #maker.land .done .st > .ais { grid-column: 1 / -1; }
+#maker.land .done .ql { display: grid; grid-template-columns: 1fr 1fr; }
+#maker .done .st .n { flex: none; width: 1.5em; height: 1.5em; font-size: .8em; background: #3767c4; }
+#maker .done .st.done { background: #effaf3; border-color: #bfe6cd; }
+#maker .done .st.done .n { background: #22a35a; }
+#maker .done .st .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .1em; }
+#maker .done .st strong { font-size: .86em; color: #23284a; }
+#maker .done .st small { font-size: .64em; color: #6a7290; line-height: 1.35; }
+#maker .done .st button { flex: none; font-size: .78em; padding: .35em .95em; border-radius: 2em; }
+#maker .done .st[data-s="3"] button { background: linear-gradient(180deg, #ef6fdc, #c93aa9); }
+#maker .done .ais { flex: none; display: flex; gap: .3em; flex-wrap: wrap; }
+#maker .done .ais a { font-size: .66em; color: #2c56ad; background: #fff; border: 1.5px solid #c9d5ee; border-radius: 2em; padding: .25em .7em; text-decoration: none; white-space: nowrap; }
+#maker .done .ais a:hover { border-color: #3767c4; }
+#maker .done .quiz textarea { flex: none; min-height: 4.2em; height: 4.6em; font-size: .7em; }
+#maker .done .quiz .qprompt { height: 6em; background: #f7f8fb; }
+#maker .done .qres { display: flex; flex-direction: column; gap: .45em; }
+#maker .done .qres .ph { font-size: .72em; color: #8a93a6; text-align: center; padding: .9em; border: 2px dashed #d5dae3; border-radius: .5em; }
+#maker .done .qres .bad { font-size: .74em; color: #c0392b; background: #fdecea; border-radius: .4em; padding: .5em .7em; }
+#maker .done .qres .okh { display: flex; align-items: center; justify-content: space-between; gap: .6em; font-size: .8em; color: #1f7a45; }
+#maker .done .qres .okh .ck { margin-right: .4em; }
+#maker .done .qres .okh small { color: #6a7290; font-size: .8em; margin-left: .4em; }
+#maker .done .lnk { font: inherit; font-size: .9em; background: none !important; color: #2c56ad !important; padding: 0 !important; text-decoration: underline; text-underline-offset: .15em; }
+#maker .done .ql { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35em; font-size: .74em; }
+#maker .done .ql li { display: flex; align-items: center; flex-wrap: wrap; gap: .3em; padding: .35em .6em; background: #f7f8fb; border-radius: .4em; color: #3a3f55; }
+#maker .done .qm { display: inline-flex; flex-direction: column; gap: .12em; padding: .18em .3em; border: 2px solid #e85bd8; border-radius: .35em; background: #fff; }
+#maker .done .qm span { display: flex; align-items: center; gap: .3em; font-weight: 700; font-size: .9em; color: #6a7290; line-height: 1.15; }
+#maker .done .qm span.ok { color: #1f8a4c; }
+#maker .done .qm i { font-style: normal; display: inline-flex; align-items: center; justify-content: center; width: 1.15em; height: 1.15em; border-radius: .25em; background: #10287a; color: #fff; font-size: .72em; }
+#maker .done .skip { font-size: .66em; color: #8a93a6; }
+#maker .ft .note { margin-right: auto; align-self: center; font-size: .66em; color: #8a93a6; }

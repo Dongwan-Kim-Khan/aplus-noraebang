@@ -1,7 +1,8 @@
 // 노래 추가 화면 (환경설정 → 내 노래 → 노래 추가): 곡 파일 + 제목 + 가사 → 박자 맞추기(누르고 있기) → 이 기기에 저장.
-// 서버가 없어서 받아쓰기(whisper)는 못 돌린다 → 사람이 들으면서 줄마다 '부르는 동안 누르고 있기'로 시각을 잡는다. LRC 가사면 그 시각을 그대로.
+// 서버가 없어서 받아쓰기(whisper)는 못 돌린다 → 사람이 들으면서 줄마다 '부르는 동안 누르고 있기'로 시각을 잡는다. 시각이 붙은 가사(LRC)면 그 시각을 그대로.
 import { unzip, isAudioName, looksVocal, decodeParts, parseLyrics, fillEnds, buildLines, tagParts, makePreview, putMySong } from "./mysongs.js";
 import { analyzeBuffer, segmentNotes } from "./pitch.js";
+import { quizPrompt, parseQuizText, hash } from "./quiz.js";
 
 const $ = (s, el) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -26,11 +27,11 @@ export function createMaker(env) { // env: { ctx(), nextNumber(), onSaved(rec), 
     hd.textContent = "노래 추가";
     if (!$(".form", bd)) {
       panel("form", `
-        <div class="row"><b class="n">1</b><span class="lb">곡 파일</span><button data-a="pick">파일 고르기</button><span class="hint">Flow Music 스템 zip · 반주+보컬 파일 · 원곡 하나</span></div>
+        <div class="row"><b class="n">1</b><span class="lb">곡 파일</span><button data-a="pick">파일 고르기</button><span class="hint">AI 작곡 앱에서 받은 zip 그대로 · 반주+보컬 파일 · 원곡 하나</span></div>
         <div class="files"></div>
         <div class="row"><b class="n">2</b><span class="lb">제목</span><input class="ti" maxlength="40" placeholder="예: 우리 사랑 필립스 곡선" autocomplete="off"></div>
         <div class="row"><b class="n">3</b><span class="lb">버전·가수</span><input class="ar" maxlength="30" placeholder="내 노래" autocomplete="off"></div>
-        <div class="row"><b class="n">4</b><span class="lb">가사</span><span class="hint">화면에 나올 한 줄씩, 부르는 순서대로 (후렴을 세 번 부르면 세 번). [00:12.30]처럼 시각이 붙은 LRC면 박자 맞추기 없이 바로 저장</span></div>
+        <div class="row"><b class="n">4</b><span class="lb">가사</span><span class="hint">화면에 나올 한 줄씩, 부르는 순서대로 (후렴을 세 번 부르면 세 번). 줄 앞에 [00:12.30]처럼 시각이 붙어 있으면 박자 맞추기를 건너뛰어요</span></div>
         <textarea class="ly" spellcheck="false"></textarea>
         <div class="msg"></div>`);
     } else panel("form");
@@ -86,7 +87,7 @@ export function createMaker(env) { // env: { ctx(), nextNumber(), onSaved(rec), 
     msg("");
     if (S.lrc) {
       const bad = S.lines.find((l) => l.start > S.mr.duration);
-      if (bad) return msg(`LRC 시각이 곡 길이(${mmss(S.mr.duration)})보다 뒤에 있어요: ${bad.text}`);
+      if (bad) return msg(`가사에 적힌 시각이 곡 길이(${mmss(S.mr.duration)})보다 뒤에 있어요: ${bad.text}`);
       S.marks = S.lines.map((l) => ({ text: l.text, start: l.start, end: null }));
       return showDone();
     }
@@ -167,13 +168,69 @@ export function createMaker(env) { // env: { ctx(), nextNumber(), onSaved(rec), 
   // ---------- 3. 저장 ----------
   function showDone() {
     S.step = "done"; stop();
-    hd.textContent = "다 맞췄어요";
+    hd.textContent = "거의 다 됐어요";
+    const ai = (href, name) => `<a href="${href}" target="_blank" rel="noopener">${name}</a>`;
     panel("done", `
-      <p>${S.lines.length}줄 ${S.lrc ? "시각을 LRC에서 읽었어요" : "박자를 다 맞췄어요"}. 저장하면 노래찾기에 <b>${env.nextNumber()}</b>번으로 들어가요.</p>
-      <p class="hint">이 기기 브라우저에만 저장돼요(어디에도 올리지 않음). 아이패드·폰은 '홈 화면에 추가'한 앱에서 넣어야 오래 남아요.<br>부르다가 줄이 어긋나면 이 곡을 지우고 다시 넣어 주세요.</p>
+      <div class="sum"><i class="ck">✓</i><span>가사 ${S.lines.length}줄 ${S.lrc ? "시각을 그대로 썼어요" : "박자를 다 맞췄어요"}</span><span class="no">노래 번호 <b>${env.nextNumber()}</b></span></div>
+      <section class="quiz">
+        <header><div><h3>퀴즈도 넣을까요?</h3><p>가사 속 용어가 두 보기로 나오고, 맞는 쪽을 불러야 점수가 올라가요</p></div><span class="opt">안 넣어도 돼요</span></header>
+        <div class="steps">
+          <div class="st" data-s="1"><b class="n">1</b><div class="tx"><strong>부탁 글 복사</strong><small>이 노래 가사가 들어 있어요</small></div><button data-a="qcopy">복사하기</button></div>
+          <div class="st" data-s="2"><b class="n">2</b><div class="tx"><strong>AI한테 보내기</strong><small>아무 AI 채팅에 붙여 넣고 보내요</small></div><div class="ais">${ai("https://chatgpt.com/", "ChatGPT")}${ai("https://gemini.google.com/app", "Gemini")}${ai("https://claude.ai/new", "Claude")}</div></div>
+          <div class="st" data-s="3"><b class="n">3</b><div class="tx"><strong>답 붙여 넣기</strong><small>AI 답을 통째로 복사해 와요</small></div><button data-a="qpaste">붙여 넣기</button></div>
+        </div>
+        <textarea class="qprompt" readonly hidden></textarea>
+        <textarea class="qin" spellcheck="false" hidden placeholder="여기를 길게 눌러(PC는 Ctrl+V) AI 답을 붙여 넣어요"></textarea>
+        <div class="qres"></div>
+      </section>
       <div class="msg"></div>`);
-    ft.innerHTML = S.lrc ? `<button class="gray" data-a="back">가사 고치기</button><button data-a="save">저장</button>`
-      : `<button class="gray" data-a="resync">다시 맞추기</button><button data-a="save">저장</button>`;
+    const qin = $(".qin", bd);
+    if (S.quizText) qin.value = S.quizText;
+    qin.addEventListener("input", () => { S.quizText = qin.value; renderQuiz(); });
+    renderQuiz();
+    ft.innerHTML = `<span class="note">이 기기에만 저장돼요</span>` + (S.lrc ? `<button class="gray" data-a="back">가사 고치기</button><button data-a="save">저장</button>`
+      : `<button class="gray" data-a="resync">다시 맞추기</button><button data-a="save">저장</button>`);
+  }
+  // 퀴즈: AI 답 → 문제 목록 미리 보기(저장할 때 그대로 song.quiz로)
+  const PROMPT_HEAD = "아래는 내가 공부하려고 만든 노래";
+  function quizParse() { return parseQuizText(S.quizText || "", S.lines.map((l) => l.text)); }
+  function stepDone(n, on) { const st = $(`.st[data-s="${n}"]`, bd); if (!st) return; st.classList.toggle("done", !!on); $(".n", st).textContent = on ? "✓" : String(n); }
+  function renderQuiz() {
+    const box = $(".qres", bd);
+    if (!box) return;
+    const txt = (S.quizText || "").trim();
+    stepDone(1, S.copied || !!txt);
+    if (!txt) { stepDone(2, false); stepDone(3, false); box.innerHTML = `<div class="ph">AI 답을 붙여 넣으면 여기에 문제가 미리 보여요</div>`; return; }
+    if (txt.startsWith(PROMPT_HEAD)) { stepDone(3, false); box.innerHTML = `<div class="bad">이건 부탁 글이에요. AI한테 보내고 받은 <b>답</b>을 복사해 와 주세요</div>`; return; }
+    const { items, errors } = quizParse();
+    stepDone(2, items.length > 0); stepDone(3, items.length > 0);
+    if (!items.length) { box.innerHTML = `<div class="bad">문제를 못 찾았어요. AI 답을 통째로 복사했는지 봐 주세요 <button class="lnk" data-a="qedit">직접 고치기</button></div>`; return; }
+    const sq = (x) => String(x).replace(/\s+/g, " ").trim();
+    const li = items.map((q) => {
+      const i = q.line.indexOf(q.word), flip = (hash(sq(q.line) + "|" + q.word) >> 3) & 1;
+      const opts = flip ? [[q.wrong, 0], [q.word, 1]] : [[q.word, 1], [q.wrong, 0]];
+      const box2 = `<span class="qm">${opts.map(([o, ok], k) => `<span class="${ok ? "ok" : ""}"><i>${k ? "B" : "A"}</i>${esc(o)}</span>`).join("")}</span>`;
+      return `<li><span class="ln">${esc(q.line.slice(0, i))}</span>${box2}<span class="ln">${esc(q.line.slice(i + q.word.length))}</span></li>`;
+    }).join("");
+    box.innerHTML = `<div class="okh"><span><i class="ck">✓</i>문제 <b>${items.length}개</b>를 넣었어요 <small>초록 글씨가 정답</small></span><button class="lnk" data-a="qedit">답 고치기</button></div><ul class="ql">${li}</ul>` +
+      (errors.length ? `<div class="skip">가사와 안 맞는 ${errors.length}개는 뺐어요 (${esc(errors[0].why)}${errors.length > 1 ? " 등" : ""})</div>` : "");
+  }
+  async function copyPrompt() {
+    const text = quizPrompt(S.title, S.lines.map((l) => l.text));
+    const ta = $(".qprompt", bd), b = $('[data-a="qcopy"]', bd);
+    try { await navigator.clipboard.writeText(text); S.copied = true; msg(""); if (b) { b.textContent = "복사됐어요"; setTimeout(() => (b.textContent = "다시 복사"), 1800); } renderQuiz(); return; }
+    catch (e) { // 복사가 막힌 브라우저: 글을 보여 주고 전체 선택
+      if (ta) { ta.hidden = false; ta.value = text; ta.focus(); ta.select(); }
+      S.copied = true; renderQuiz();
+      msg("자동 복사가 안 되는 브라우저예요. 위 글을 길게 눌러 전체 선택 → 복사해 주세요");
+    }
+  }
+  function showPasteBox(focus = true) { const qin = $(".qin", bd); if (!qin) return; qin.hidden = false; qin.value = S.quizText || ""; if (focus) qin.focus(); }
+  async function pasteAnswer() {
+    let t = "";
+    try { t = await navigator.clipboard.readText(); } catch (e) {}
+    if (!t || !t.trim()) { showPasteBox(); msg("여기를 길게 눌러(PC는 Ctrl+V) AI 답을 붙여 넣어 주세요"); return; }
+    msg(""); S.quizText = t; const qin = $(".qin", bd); if (qin) qin.value = t; renderQuiz();
   }
   async function save() {
     if (S.busy) return;
@@ -190,7 +247,7 @@ export function createMaker(env) { // env: { ctx(), nextNumber(), onSaved(rec), 
       const preview = await makePreview(S.mr, S.vocal, t0).catch(() => null);
       const rec = {
         id: "my_" + Date.now().toString(36),
-        song: { number: Number(env.nextNumber()), title: S.title || "내 노래", artist: S.artist || "내 노래", info: [], lines, end: +end.toFixed(3), lyricOffset: 0 },
+        song: { number: Number(env.nextNumber()), title: S.title || "내 노래", artist: S.artist || "내 노래", info: [], lines, end: +end.toFixed(3), lyricOffset: 0, ...(quizParse().items.length ? { quiz: quizParse().items } : {}) },
         mr: S.mrBlobs, vocal: S.vocalBlob, notes, preview, created: Date.now(),
       };
       await putMySong(rec);
@@ -226,6 +283,9 @@ export function createMaker(env) { // env: { ctx(), nextNumber(), onSaved(rec), 
     else if (a === "back") showForm();
     else if (a === "resync") { showSync(); }
     else if (a === "save") save();
+    else if (a === "qcopy") copyPrompt();
+    else if (a === "qpaste") pasteAnswer();
+    else if (a === "qedit") showPasteBox();
   });
   pick.addEventListener("change", async () => { const fs = [...pick.files]; pick.value = ""; if (fs.length) await addFiles(fs); });
   // 키: 입력칸에선 그대로 두고, 박자 맞추기에선 Space 누르고 있기 · Esc 한 단계 뒤로
@@ -243,7 +303,7 @@ export function createMaker(env) { // env: { ctx(), nextNumber(), onSaved(rec), 
   addEventListener("keyup", onKey, true);
 
   function open() {
-    S.open = true; S.files = []; S.marks = []; S.idx = 0; S.decodedKey = ""; S.mr = S.vocal = null;
+    S.open = true; S.files = []; S.marks = []; S.idx = 0; S.decodedKey = ""; S.mr = S.vocal = null; S.quizText = ""; S.copied = false;
     bd.innerHTML = "";
     root.style.visibility = "visible";
     showForm();
@@ -258,6 +318,7 @@ export function createMaker(env) { // env: { ctx(), nextNumber(), onSaved(rec), 
   function layout(W, H, land) {
     const u = land ? Math.min(W / 1920, H / 1080) : W / 1080;
     const pw = land ? Math.min(W - 160 * u, 1560 * u) : W * 0.94, ph = land ? H - 120 * u : H * 0.84;
+    root.classList.toggle("land", land);
     Object.assign(root.style, { left: (W - pw) / 2 + "px", top: (H - ph) / 2 + "px", width: pw + "px", height: ph + "px", fontSize: 34 * u + "px" });
   }
   return { open, close, layout, isOpen: () => S.open, get step() { return S.step; }, get state() { return { step: S.step, idx: S.idx, marks: S.marks.length, lines: S.lines.length, playing: S.playing, t: S.playing ? now() : null, open: S.open, files: S.files.map((f) => [f.file.name, f.role]) }; } };

@@ -6,6 +6,8 @@ import { romanizeLine } from "./romanize.js";
 import { layoutMachine, renderMachine } from "./machine.js";
 import { isMine, listMySongs, getMySong, deleteMySong, decodeParts } from "./mysongs.js";
 import { createMaker } from "./maker.js";
+import { buildItems, decide } from "./quiz.js";
+import { melodyNotes, melodyGain, bufferRms, scheduleMelody } from "./melody.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const qs = new URLSearchParams(location.search);
@@ -21,6 +23,7 @@ function autoSize() {
 }
 
 let CFG, SONG, SONG_DIR, notes = [], refMidi, scorer, totalFrames;
+let bars = null, NJ = null; // 악보 가이드(notes.json): bars = 화면에 그리는 모든 블록, notes = 그중 점수에 넣는 블록(같은 객체). notes.json이 없으면 bars=null → 예전 음정 막대
 let W = 1920, H = 1080, L = {};
 const audio = { ctx: null, buf: {}, nodes: [], t0: 0, playing: false, paused: false, outLat: 0 };
 let mode = "live", userFrames = null, mic = null, rec = null, recChunks = [], recInfo = null, lastMicF = -1;
@@ -36,6 +39,10 @@ const fsReq = () => { const d = document.documentElement; const f = d.requestFul
 const fsExit = () => { const f = document.exitFullscreen || document.webkitExitFullscreen; return f && fsEl() ? Promise.resolve(f.call(document)).catch(() => {}) : Promise.resolve(); };
 const ST = { open: false, col: 0, cat: 0, item: 0, val: 0, num: 0 }; // 환경설정 화면
 const songCache = new Map();
+// 퀴즈 모드(가사 속 용어를 두 보기 중 맞는 쪽으로 부르기). on = 환경설정·주소(?quiz=1)·config. items = 지금 곡의 문제(곡을 읽을 때 만든다)
+const QUIZ = { on: false, bank: null, items: [], heard: [], recog: null, wanted: false, state: "off", errs: 0, picks: null };
+let SONG_ID = "";
+let SYNC_MS = 0; // 소리 지연 보정(밀리초): 화면(가사·악보)이 들리는 소리보다 빠르면 +. 이 기기에 저장
 const INTRO = qs.get("intro") === "1"; // 한 장씩 렌더에서 t<0 = 번호 누르고 시작하는 장면
 
 // ---------- 불러오기 ----------
@@ -52,6 +59,21 @@ async function init() {
   await Promise.all([document.fonts.load('128px "BHS"', "가a"), document.fonts.load('700 50px "NotoKR", "Noto Sans KR"', "가a"), document.fonts.load('300 50px "NotoKR", "Noto Sans KR"', "가a"), document.fonts.load('500 50px "NotoKR", "Noto Sans KR"', "가a"), document.fonts.load('700 50px "Teko"', "0123456789")]);
   CFG = await loadJSON("config.json");
   if (qs.get("force")) CFG.scoring.forceScore = Number(qs.get("force"));
+  { // 퀴즈 모드 켜짐: 주소(?quiz=1·0) > 이 기기에 저장한 환경설정 > config.json
+    let saved = null; try { saved = localStorage.getItem("aplus.quiz"); } catch (e) {}
+    QUIZ.on = qs.has("quiz") ? qs.get("quiz") !== "0" : saved != null ? saved === "1" : !!CFG.quiz?.enabled;
+    QUIZ.bank = await loadJSON("songs/quiz_bank.json").catch(() => null);
+  }
+  { // 멜로디 가이드(없음·악기·원곡 보컬)와 소리 지연 보정: 주소(?melody=) > 이 기기에 저장한 환경설정 > config.json
+    let sv = null, sy = null; try { sv = localStorage.getItem("aplus.melody"); sy = localStorage.getItem("aplus.sync"); } catch (e) {}
+    const m = qs.get("melody") || sv || CFG.melody?.mode || "instrument";
+    const [mm, vv] = String(m).split(":");
+    CFG.melodyMode = ["none", "instrument", "vocal"].includes(mm) ? mm : "instrument";
+    if (vv && Number(vv) > 0) CFG.guideVocalVolume = Number(vv);
+    if (!CFG.guideVocalVolume) CFG.guideVocalVolume = 0.3;
+    CFG.melodyLevel = CFG.melody?.level ?? 1;
+    SYNC_MS = qs.has("sync") ? Number(qs.get("sync")) || 0 : Number(sy) || 0;
+  }
   audio.ctx = new AudioContext({ latencyHint: "interactive" });
   let songs = ["demo"];
   try { songs = (await loadJSON("songs/index.json")).songs; } catch (e) {}
@@ -69,8 +91,9 @@ async function init() {
   if (MANUAL || take || qs.get("song")) await loadSong(songId);
   else SONG = { title: "", subtitle: "", artist: "", info: [], lines: [], end: 1 };
   setAspect(asp);
-  if (take) { takeName = take; takeSong = takeSongOf(take); takeBuf = await loadAudio(take); await prepareTake(); }
+  if (take) { takeName = take; takeSong = takeSongOf(take); takeBuf = await loadAudio(take); await prepareTake(); await loadQuizPicks(take); }
   if (qs.has("offset")) { takeOffset = Number(qs.get("offset")); if (takeBuf) await prepareTake(); }
+  if (MANUAL && mode === "replay") quizReset(0); // 한 장씩 렌더: 녹음의 퀴즈 답을 미리 채워 둠
   maker = createMaker({
     ctx: () => audio.ctx,
     nextNumber: nextMineNumber,
@@ -122,7 +145,7 @@ function fetchSong(id) {
       const mr = await decodeParts(audio.ctx, rec.mr, (k, n) => status(`곡 읽는 중 ${k + 1}/${n}`));
       const vocal = rec.vocal ? await audio.ctx.decodeAudioData(await rec.vocal.arrayBuffer()) : null;
       const song = { ...rec.song, mr: "", vocal: rec.vocal ? "vocal" : "", background: null, end: rec.song.end || mr.duration };
-      return { id, dir: `my/${id}/`, song, mr, vocal, notes: (rec.notes || []).map((n) => ({ ...n })) };
+      return { id, dir: `my/${id}/`, song, mr, vocal, notes: (rec.notes || []).map((n) => ({ ...n })), nj: null };
     }
     const dir = `songs/${id}/`;
     const song = await loadJSON(dir + "song.json");
@@ -131,7 +154,8 @@ function fetchSong(id) {
     let nts = [];
     if (song.pitch) nts = (await loadJSON(dir + song.pitch)).notes;
     else if (vocal) nts = segmentNotes(await analyzeBuffer(vocal, { onProgress: (pr) => status(`원곡 보컬 음정 분석 ${Math.round(pr * 100)}%`) }));
-    return { id, dir, song, mr, vocal, notes: nts };
+    const nj = song.notes ? await loadJSON(dir + song.notes).catch(() => null) : null; // 악보 가이드 음표(없으면 예전 음정 막대)
+    return { id, dir, song, mr, vocal, notes: nts, nj };
   })();
   p.catch(() => songCache.delete(id));
   songCache.set(id, p);
@@ -142,6 +166,7 @@ async function loadSong(id) {
   status("곡 불러오는 중…");
   const c = await fetchSong(id);
   SONG_DIR = c.dir;
+  SONG_ID = id;
   SONG = c.song;
   audio.buf.mr = c.mr; audio.buf.vocal = c.vocal;
   totalFrames = Math.ceil((SONG.end + 1) / HOP);
@@ -150,7 +175,15 @@ async function loadSong(id) {
     audio.buf.fanfare = sc.fanfare ? await loadAudio(sc.fanfare).catch(() => null) : null;
     for (const m of sc.messages) if (m.voice) m._buf = await loadAudio(m.voice).catch(() => null);
   }
-  notes = c.notes;
+  NJ = c.nj && Array.isArray(c.nj.blocks) && c.nj.blocks.length ? c.nj : null;
+  if (NJ) { // 악보 가이드: 블록을 그리고, 점수도 같은 블록(어림 블록 제외)과 견준다
+    bars = NJ.blocks.map(([s, e, m, t, fl]) => ({ start: s, end: e, midi: m, text: t, fl }));
+    notes = bars.filter((b) => b.fl !== 2);
+    const ms = bars.map((b) => b.midi).sort((a, b) => a - b);
+    NJ.lo = ms[Math.floor(ms.length * 0.03)] - 1; NJ.hi = ms[Math.ceil(ms.length * 0.97) - 1] + 1;
+    if (NJ.hi - NJ.lo < 9) { const mid = (NJ.hi + NJ.lo) / 2; NJ.lo = mid - 4.5; NJ.hi = mid + 4.5; }
+    NJ.mrRms = bufferRms(c.mr);
+  } else { bars = null; notes = c.notes; }
   scorer = new Scorer(notes, totalFrames, CFG.scoring);
   userFrames = new Float32Array(totalFrames).fill(NaN);
   buildLyrics();
@@ -158,7 +191,7 @@ async function loadSong(id) {
   if (NO_BG) { bg?.remove(); document.documentElement.style.background = "transparent"; document.body.style.background = "transparent"; $("#stage").style.background = "transparent"; }
   else if (MANUAL) setBackground(SONG.background ? SONG_DIR + SONG.background : CFG.background);
   $("#dim").style.opacity = CFG.backgroundDim || 0;
-  status(`${SONG.title} · 음정 막대 ${notes.length}개 · ${SONG.end.toFixed(1)}초`);
+  status(`${SONG.title} · ${bars ? "악보 블록" : "음정 막대"} ${(bars || notes).length}개 · ${SONG.end.toFixed(1)}초`);
 }
 function setBackground(u) {
   const bg = $("#bg");
@@ -176,6 +209,10 @@ function buildLyrics() {
     ...ln, start: ln.start + off, end: ln.end + off,
     words: ln.words.map((w) => ({ ...w, start: w.start + off, end: w.end + off })),
   }));
+  // 퀴즈: 이 곡에 붙는 문제를 가사 줄에 연결(보기 폭을 재서 가사 칸 폭에 넣는다)
+  QUIZ.items = QUIZ.on && SONG_ID ? buildItems(Array.isArray(SONG.quiz) ? { sets: [{ songs: [SONG_ID], items: SONG.quiz }] } : QUIZ.bank, SONG_ID, lines) : []; // 내 노래는 저장할 때 붙인 문제(song.quiz)
+  QUIZ.heard = [];
+  for (const q of QUIZ.items) { q.judgeAt = Math.min(q.judgeAt, SONG.end - 0.05); lines[q.li].q = q; const [wa, wb] = q.opts.map((o) => measureEm(o) * QO_SCALE + QO_PAD + QO_AB); q.wEm = [wa, wb]; q.em = Math.max(wa, wb) + 2 * QO_EDGE; } // 보기 둘을 위아래로 쌓음(12/9 사용자: 가로로 두 개면 둘 다 읽어야 하나 싶음) → 자리 폭 = 긴 보기 하나
   // 페이지: 5초 넘게 쉬면 새 페이지(위 칸부터 다시)
   pages = [];
   lines.forEach((ln, i) => {
@@ -183,6 +220,7 @@ function buildLyrics() {
     pages[pages.length - 1].lines.push(ln);
   });
   const lead = CFG.lyrics.leadSeconds;
+  const holdOf = (ln) => (ln.q ? Math.min(ln.q.judgeAt + QUIZ_HOLD, SONG.end) : 0);
   let prevEnd = -1;
   pages.forEach((pg, pi) => {
     const first = pg.lines[0];
@@ -191,27 +229,60 @@ function buildLyrics() {
     pg.first = first.start;
     pg.lines.forEach((ln, k) => {
       ln.slot = k % 2;
-      ln.show = k < 2 ? pg.show : Math.min(pg.lines[k - 2].end + 0.3, ln.start - 0.4);
+      // 퀴즈 줄은 판정 결과가 보일 때까지(+QUIZ_HOLD초) 그 자리를 비우지 않는다
+      ln.show = k < 2 ? pg.show : Math.min(Math.max(pg.lines[k - 2].end + 0.3, holdOf(pg.lines[k - 2])), ln.start - 0.4);
     });
     pg.lines.forEach((ln, k) => {
-      ln.hide = pg.lines[k + 2] ? pg.lines[k + 2].show : (pi === pages.length - 1 ? Math.min(lastEnd + 1.2, SONG.end) : lastEnd + 0.5);
+      ln.hide = pg.lines[k + 2] ? pg.lines[k + 2].show : Math.max(holdOf(ln), pi === pages.length - 1 ? Math.min(lastEnd + 1.2, SONG.end) : lastEnd + 0.5);
     });
-    prevEnd = lastEnd;
+    prevEnd = Math.max(lastEnd, ...pg.lines.map(holdOf));
   });
   lineEls = [];
   for (const ln of lines) {
     const el = document.createElement("div");
     el.className = "line" + (ln.slot ? " right" : "");
     const color = ln.color === "alt" ? CFG.lyrics.altColor : (ln.color || CFG.lyrics.sungColor);
-    const words = ln.words.map((w) => `<span class="w">${esc(w.text)}</span>`).join(" ");
-    el.innerHTML = `<div class="kor"><span class="base">${words}</span><span class="fill" style="color:${color}">${words}</span></div>` +
-      (CFG.lyrics.romanization ? `<div class="rom">${esc(ln.roman || romanizeLine(ln.words.map((w) => w.text)))}</div>` : "");
+    const q = ln.q || null;
+    const parts = lineParts(ln, q);
+    const qhtml = q ? `<div class="qbox">${q.opts.map((o, k) => `<span class="qo" data-k="${k}" style="width:${(Math.max(...q.wEm) / QO_SCALE).toFixed(4)}em"><b class="ab">${k ? "B" : "A"}</b><span class="qt">${esc(o)}</span><i class="mk"></i></span>`).join("")}</div>` : "";
+    el.innerHTML = `<div class="kor"><span class="base">${parts.html}</span><span class="fill" style="color:${color}">${parts.html}</span>${qhtml}</div>` +
+      (CFG.lyrics.romanization ? `<div class="rom">${esc(q ? romanizeLine(parts.tokens.filter(Boolean)) : ln.roman || romanizeLine(ln.words.map((w) => w.text)))}</div>` : "");
     el.style.visibility = "hidden";
     box.appendChild(el);
-    lineEls.push({ el, ln, fill: $(".fill", el), wordEls: [...el.querySelectorAll(".base .w")], kor: $(".kor", el) });
+    lineEls.push({ el, ln, q, qbox: $(".qbox", el), qstate: "", fill: $(".fill", el), wordEls: [...el.querySelectorAll(".base .w")], kor: $(".kor", el) });
   }
 }
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+// ---------- 퀴즈 가사 줄 ----------
+const QUIZ_HOLD = 1.2; // 판정 뒤 결과를 더 보여 주는 시간(초)
+const QO_SCALE = 0.76, QO_PAD = 0.34, QO_GAP = 0.1, QO_EDGE = 0.08, QO_AB = 0.66; // QO_AB: 보기 앞 A·B 딱지 자리(가사 em, 12/9 사용자: 둘 중 하나 고르는 거라는 걸 바로 알게) // 보기 글자 크기(가사 글자의 배)·보기 안 여백·보기 사이·바깥 여백(em)
+let _qprobe = null;
+function measureEm(text) { // 가사 글꼴 1em일 때 글자 폭
+  if (!_qprobe) { _qprobe = document.createElement("span"); _qprobe.style.cssText = "position:absolute;visibility:hidden;font-family:BHS;font-size:100px;white-space:nowrap;letter-spacing:.01em"; document.body.appendChild(_qprobe); }
+  _qprobe.textContent = text;
+  return _qprobe.offsetWidth / 100;
+}
+// 가사 줄 → 낱말 칸 html. 퀴즈 줄은 정답 글자 자리에 빈 칸(.qph, 폭 q.em)을 넣고 보기 상자는 그 위에 얹는다.
+// 낱말 칸(.w)은 그대로 하나씩 둬서 색 채우기 시각이 안 어긋난다(정답이 두 낱말에 걸치면 뒤 낱말 앞 띄어쓰기를 뺌).
+function lineParts(ln, q) {
+  const tokens = ln.words.map((w) => w.text);
+  let html = "", text = "";
+  const plain = tokens.map((tx, i) => {
+    if (!q || i < q.a || i > q.b) return tx;
+    if (i === q.a) return q.prefix + (q.a === q.b ? q.suffix : "");
+    return i === q.b ? q.suffix : "";
+  });
+  tokens.forEach((tx, i) => {
+    const inRange = q && i >= q.a && i <= q.b;
+    let inner = esc(plain[i]);
+    if (inRange && i === q.a) inner = esc(q.prefix) + `<i class="qph" style="width:${q.em}em"></i>` + (q.a === q.b ? esc(q.suffix) : "");
+    const sep = i > 0 && !(q && i > q.a && i <= q.b) ? " " : "";
+    html += sep + `<span class="w">${inner}</span>`;
+    text += sep + plain[i];
+  });
+  return { html, tokens: plain, text }; // text = 정답 글자를 뺀 글(폭 재기용)
+}
 
 // ---------- 화면 배치 (1920×1080 설계 단위) ----------
 function setAspect(a) {
@@ -248,7 +319,7 @@ function layout() {
   probe.style.cssText = "position:absolute;visibility:hidden;font-family:BHS;font-size:154px;white-space:nowrap";
   document.body.appendChild(probe);
   let maxW = 0;
-  for (const { ln } of lineEls) { probe.textContent = ln.words.map((w) => w.text).join(" "); maxW = Math.max(maxW, probe.offsetWidth); }
+  for (const { ln, q } of lineEls) { probe.textContent = q ? lineParts(ln, q).text : ln.words.map((w) => w.text).join(" "); maxW = Math.max(maxW, probe.offsetWidth + (q ? q.em * 154 : 0)); } // 퀴즈 줄은 보기 상자 폭까지 넣어서 화면 안에 맞춘다
   probe.remove();
   let k; // 154px(글자 높이 117px) 대비 배율
   if (land) k = Math.min(H / 1080, (W * 0.82) / Math.max(1, maxW));
@@ -257,10 +328,15 @@ function layout() {
   // 잰 값: 1줄 한글 윗선 417, 로마자 582, 2줄 한글 712, 로마자 871, 1줄 왼쪽 256, 2줄 오른쪽 끝 1685 (1080 높이 기준)
   const GK = 0.02, GR = 0.13; // 글자 상자 윗변 → 실제 글자 윗선 (BHS / Noto 굵게, 스크린샷 실측)
   let top0, x0, x1;
-  if (land) { top0 = 417 * (H / 1080); x0 = Math.max(256 * sx, (W - maxW * k) * 0.25); x1 = W - Math.max(235 * sx, (W - maxW * k) * 0.25); }
-  else { top0 = H * 0.755 - 518 * k; x0 = W * 0.06; x1 = W * 0.94; }
-  const rowY = [top0, top0 + 295 * k];
-  const romY = [top0 + 165 * k, top0 + 454 * k];
+  // 퀴즈 곡(12/9 사용자: "글자가 너무 작아, 줄 간격을 늘리고"): 보기 상자를 가사 글자 가까이 키우고 위아래로 쌓으니 줄 사이·로마자 간격을 넓힌다.
+  // 보기 상자는 글자 가운데(.40em) 기준 위로 .45em, 아래로 1.25em → 로마자 1.29em, 다음 줄 2.12em(퀴즈 없는 곡은 TJ 실측 그대로).
+  const QZ = lineEls.some((le) => le.q);
+  const RG = QZ ? 336 : 295, RO0 = QZ ? 210 : 165, RO1 = QZ ? 210 : 159;
+  const laneBottom = H * ((land ? CFG.pitchLane.landscape : CFG.pitchLane.portrait).top + (land ? CFG.pitchLane.landscape : CFG.pitchLane.portrait).height);
+  if (land) { top0 = QZ ? Math.max(417 * (H / 1080), laneBottom + 18 * (H / 1080) + 0.45 * kor) : 417 * (H / 1080); x0 = Math.max(256 * sx, (W - maxW * k) * 0.25); x1 = W - Math.max(235 * sx, (W - maxW * k) * 0.25); }
+  else { top0 = QZ ? Math.max(H * 0.755 - 589 * k, laneBottom + 18 * (H / 1920) + 0.45 * kor) : H * 0.755 - 518 * k; x0 = W * 0.06; x1 = W * 0.94; }
+  const rowY = [top0, top0 + RG * k];
+  const romY = [top0 + RO0 * k, top0 + (RG + RO1) * k];
   L.lyr = { kor, rom, rowY, romY, x0, x1, k };
   for (const { el, ln, kor: korEl } of lineEls) {
     const slot = ln.slot;
@@ -277,6 +353,7 @@ function layout() {
   for (const le of lineEls) {
     le.korW = le.kor.offsetWidth;
     le.wpos = le.wordEls.map((w) => [w.offsetLeft, w.offsetWidth]);
+    if (le.q) { const ph = $(".base .qph", le.el); le.qbox.style.left = ph.offsetLeft + "px"; le.qbox.style.width = le.q.em + "em"; }
   }
   // 카운트다운 점
   const d = $("#dots");
@@ -300,13 +377,15 @@ function layout() {
 
   // 실시간 점수 창
   const ls = $("#livescore");
-  const lw = 190 * s, lh = 92 * s;
+  const qOn = QUIZ.items.length > 0; // 퀴즈 모드: 점수 창 아래에 '퀴즈 n/m' 한 줄 더
+  const lw = 190 * s, lh = (92 + (qOn ? 30 : 0)) * s;
   const barBottom = CFG.machine.nowBarDuringSong ? 138 * (land ? s : W / 1500) : 0; // 위쪽 '현재곡' 줄
   px(ls, { left: 30 * s, top: L.lane.top - lh - 12 * s, width: lw, height: lh, borderRadius: 10 * s + "px" });
   if (L.lane.top - lh - 12 * s < barBottom + 8) px(ls, { top: L.lane.top + (L.lane.h - lh) / 2, left: 24 * s }); // 자리 없으면 음정 바 안 왼쪽(지나간 자리)
   $(".lbl", ls).textContent = CFG.liveScore.label;
   px($(".lbl", ls), { fontSize: 22 * s });
   px($(".num", ls), { fontSize: 56 * s });
+  px($(".qt", ls), { fontSize: 23 * s, marginTop: 2 * s, display: qOn ? "block" : "none" });
   ls.style.display = CFG.liveScore.enabled ? "flex" : "none";
 
   // 제목 카드: 잰 값 x180~1725, y246~614, 제목 글자 높이 ~110
@@ -350,6 +429,7 @@ function layoutScore() {
     L.num = { size: 475 * s, top: 378 * s - 475 * s * NUM_TOP, right: 1630 * sx };
     px($(".msg", ss), { left: 0, width: 1005 * sx, top: 495 * s - 84 * s * 0.17 });
     L.msgSize = 84 * s;
+    px($(".qline", ss), { left: 0, width: 1005 * sx, top: 706 * s, fontSize: 38 * s, textAlign: "right" });
   } else {
     const u = W / 1080;
     px($(".ticker", ss), { left: W * 0.05, top: H * 0.12, width: W * 0.9, height: 72 * u, fontSize: 40 * u, paddingLeft: 16 * u });
@@ -359,6 +439,7 @@ function layoutScore() {
     L.num = { size: 560 * u, top: H * 0.33 - 560 * u * NUM_TOP, right: W * 0.5 };
     px($(".msg", ss), { left: 0, width: W, top: H * 0.52, textAlign: "center" });
     L.msgSize = 84 * u;
+    px($(".qline", ss), { left: 0, width: W, top: H * 0.52 + 200 * u, fontSize: 40 * u, textAlign: "center" });
   }
   px($(".msg .l1", ss), { fontSize: L.msgSize });
   px($(".msg .l2", ss), { fontSize: L.msgSize, marginTop: 14 * s });
@@ -376,7 +457,11 @@ function songTime() {
 }
 
 // ---------- 재생 ----------
-function stopSources() { for (const n of audio.nodes) { try { n.stop(); } catch (e) {} } audio.nodes = []; }
+function stopSources() {
+  for (const n of audio.nodes) { try { n.stop(); } catch (e) {} }
+  audio.nodes = [];
+  stopMelody(); // 악기 멜로디 가이드
+}
 function src(buf, gain, when, offset) {
   if (!buf) return;
   const s = audio.ctx.createBufferSource();
@@ -406,13 +491,17 @@ async function start(fromT = 0, { keepScore = false, countTo = null } = {}) {
   } else {
     if (!takeBuf) popup("안내", "녹음 파일이 없어서 음정 자취 없이 재생합니다\n환경설정(메뉴) → 녹음 → 녹음 파일 고르기", 3);
   }
+  if (QUIZ.recog && !quizActive()) recogStop();
   if (keepScore && fromT > 0) scorer.skipTo(Math.round(fromT / HOP)); // 앞으로 점프: 부른 점수는 두고 건너뛴 칸만 뺀다
   else scorer.reset();
   scorePhase = { scheduled: false, final: null };
   const when = ctx.currentTime + 0.15;
-  audio.outLat = ctx.outputLatency || ctx.baseLatency || 0;
+  audio.outLatDev = ctx.outputLatency || ctx.baseLatency || 0;
+  audio.outLat = audio.outLatDev + SYNC_MS / 1000; // 장치가 알려 준 소리 지연 + 사용자가 맞춘 보정(블루투스 등 장치가 거짓말할 때)
   audio.t0 = when - fromT;
-  audio.guideGain = src(audio.buf.mr, 1, when, fromT) && src(audio.buf.vocal, CFG.guideVocalVolume, when, fromT);
+  audio.guideGain = src(audio.buf.mr, 1, when, fromT) && src(audio.buf.vocal, vocalVol(), when, fromT);
+  startMelody(fromT);
+  if (quizActive()) { quizReset(fromT); applyGuide(fromT); if (mode === "live") recogStart(); } // 퀴즈: 문제 정리·보컬 줄이기·음성 인식
   if (mode === "replay" && takeBuf && takeAudible) src(takeBuf, 1, when, fromT - takeOffset);
   audio.playing = true; audio.paused = false;
   if (recInfo && fromT === 0) recInfo.t0 = audio.t0;
@@ -542,6 +631,167 @@ async function prepareTake() {
   if (!MANUAL) popup("녹음 준비됨", `${takeName}\n곡을 고르고 시작하면 이 녹음으로 다시 재생합니다`, 3);
 }
 
+// ---------- 퀴즈 모드 ----------
+// 가사 줄 안 정답 자리에 두 보기 상자. 판정 순서: ① 보기를 눌렀거나 1·2 키(바로 판정) ② 음성 인식 글(낱말이 끝나고 1.8초 뒤) ③ 다시 재생이면 녹음에서 받은 답.
+// 결과는 q.result = { pick: "correct"|"wrong"|null, at: 화면에 보여 주는 시각, src, heard } — 화면은 시각만 보고 그린다(되감아도 같음).
+const quizActive = () => QUIZ.items.length > 0;
+function quizStats(t) { // t까지 판정된 것만 센다(실시간 표시). total = 건너뛰지 않은 문제 수
+  const its = QUIZ.items.filter((q) => !q.skipped);
+  const done = its.filter((q) => q.result && q.result.at <= t);
+  return { total: its.length, judged: done.length, correct: done.filter((q) => q.result.pick === "correct").length };
+}
+// 12/9 사용자: "고른 거에 핑크색으로 부른 게 체크되게, 라이브로 채점되게" → 고른 칸이 가사처럼 분홍으로 차오르고(fillFrom~fillTo) 바로 판정(at).
+function pickResult(q, pick, t0, t1, extra = {}) {
+  const side = pick === "correct" ? q.correctSide : pick === "wrong" ? 1 - q.correctSide : null;
+  return { pick, side, fillFrom: t0, fillTo: Math.max(t1, t0 + 0.2), at: Math.max(t1, t0 + 0.2) + 0.1, ...extra };
+}
+function quizHeardTexts(q) { return QUIZ.heard.filter((h) => h.t >= q.ws - 0.3 && h.t <= q.we + 1.8).map((h) => h.text); }
+function quizJudge(q, at = q.judgeAt) { // 끝까지 확실히 못 들은 문제: 판정 시각에 마지막으로 한 번 더 보고, 없으면 못 들음
+  const texts = quizHeardTexts(q);
+  const d = decide(texts, q.correct, q.wrong);
+  q.result = d.pick ? pickResult(q, d.pick, at, at + 0.25, { src: "voice", heard: texts.join(" / ") }) : { pick: null, side: null, at, src: "voice", heard: texts.join(" / ") };
+}
+function quizLive(t) { // 인식 글이 들어올 때마다: 열린 문제에서 확실하면 바로 분홍 → 판정
+  for (const q of QUIZ.items) {
+    if (q.result || q.skipped || t < q.ws - 0.3 || t > q.we + 1.8) continue;
+    const texts = quizHeardTexts(q);
+    const d = decide(texts, q.correct, q.wrong);
+    if (d.pick) q.result = pickResult(q, d.pick, t, Math.max(t + 0.25, Math.min(q.we, t + 0.6)), { src: "voice", heard: texts.join(" / ") });
+  }
+}
+function quizTick(t) { // 시간이 판정 시각을 지난 문제를 판정
+  if (!quizActive() || mode !== "live") return;
+  for (const q of QUIZ.items) if (!q.result && !q.skipped && t >= q.judgeAt) quizJudge(q);
+}
+function quizPick(q, side, t) { // 사람이 보기를 직접 고름(음성 인식이 안 될 때·고쳐 줄 때). side 0 = 왼쪽, 1 = 오른쪽
+  if (!q || q.result || q.skipped || mode !== "live") return false;
+  q.result = pickResult(q, side === q.correctSide ? "correct" : "wrong", t, t + 0.25, { src: "manual", heard: "" });
+  return true;
+}
+function quizOpen(t) { return QUIZ.items.find((q) => !q.result && !q.skipped && t >= q.ws - 1.5 && t < q.judgeAt); }
+function quizKey(side) { const q = quizOpen(songTime()); return q ? quizPick(q, side, songTime()) : false; }
+// 새로 시작·되감기·점프할 때: 앞쪽은 지우고, 건너뛴 문제는 점수에서 뺀다(음정 점수와 같음). 다시 재생이면 녹음의 답을 채운다.
+function quizReset(fromT) {
+  for (const q of QUIZ.items) {
+    if (fromT <= 0 || q.ws >= fromT) { q.result = null; q.skipped = false; }
+    else if (!q.result) q.skipped = true;
+  }
+  if (fromT <= 0) QUIZ.heard = [];
+  if (mode === "replay") for (const q of QUIZ.items) if (!q.result && !q.skipped) q.result = replayPick(q);
+}
+const takeIsOriginal = () => !!(takeName && SONG.vocal && takeName.replace(/\\/g, "/").endsWith(SONG_DIR + SONG.vocal)); // 원곡 보컬을 '부른 소리'로 쓴 경우(렌더 --fake-take)
+function replayPick(q) {
+  const p = QUIZ.picks?.find((x) => x.id === q.id);
+  let pick = null, heard = p?.heard || "";
+  if (p) pick = p.pick === "correct" || p.pick === q.correct ? "correct" : p.pick === "wrong" || p.pick === q.wrong ? "wrong" : null;
+  else if (takeIsOriginal()) { pick = "correct"; heard = q.correct; } // 원곡 보컬은 진짜 가사를 부름
+  const src = p ? "sidecar" : takeIsOriginal() ? "original" : "none";
+  return pick ? pickResult(q, pick, q.ws, q.we, { src, heard }) : { pick: null, side: null, at: q.judgeAt, src, heard }; // 녹음이 부르는 시각에 맞춰 차오름
+}
+async function loadQuizPicks(name) { // 녹음 옆 <녹음>.quiz.json ([{id, heard, pick}])
+  QUIZ.picks = null;
+  if (!/[\\/]/.test(name || "")) return;
+  for (const u of [name.replace(/\.[^./\\]+$/, "") + ".quiz.json", name + ".quiz.json"]) {
+    try { const r = await fetch(u); if (r.ok) { QUIZ.picks = await r.json(); status(`퀴즈 답 ${QUIZ.picks.length}개: ${u}`); return; } } catch (e) {}
+  }
+}
+function quizFinalize() { if (mode === "live") for (const q of QUIZ.items) if (!q.result && !q.skipped) quizJudge(q); }
+function finalScore(commit = true) { // 음정 50% + 퀴즈 50%. 퀴즈가 없거나 force 점수면 음정 점수 그대로. commit=false면 아직 안 끝난 문제를 판정하지 않고 틀린 것으로 셈(시험용)
+  const p = scorer.score, its = QUIZ.items.filter((q) => !q.skipped);
+  if (!its.length || CFG.scoring.forceScore != null) return p;
+  if (commit) quizFinalize();
+  return Math.round(0.5 * p + 0.5 * (100 * its.filter((q) => q.result?.pick === "correct").length) / its.length);
+}
+// 보기 상자 색: 맞힘 = 고른 쪽 초록 + 표시, 다른 쪽 흐림 / 틀림 = 고른 쪽 빨강, 정답 초록 / 못 들음 = 정답이 회색
+function quizPaint(le, t) {
+  const q = le.q, r = q.result;
+  let st = "idle";
+  if (r && t >= r.at) st = r.pick || "miss";
+  else if (r && r.side != null && t >= r.fillFrom) st = "sung";
+  else if (t >= q.ws - 0.3 && t < q.judgeAt) st = "live";
+  if (st === "sung" || (r && r.side != null && st !== "idle" && st !== "live")) { // 고른 칸 분홍 채움(판정 뒤에도 고른 칸 글자는 분홍 그대로)
+    const p = st === "sung" ? Math.min(1, Math.max(0, (t - r.fillFrom) / (r.fillTo - r.fillFrom))) : 1;
+    le.qbox.children[r.side].style.setProperty("--p", (p * 100).toFixed(1) + "%");
+  }
+  if (st === le.qstate) return;
+  le.qstate = st;
+  le.qbox.className = "qbox " + st;
+  const os = le.qbox.children, cs = q.correctSide;
+  for (let k = 0; k < 2; k++) {
+    let c = "qo";
+    if (st === "correct") c += k === cs ? " ok" : " dim";
+    else if (st === "wrong") c += k === cs ? " ok" : " bad";
+    else if (st === "miss") c += k === cs ? " miss" : " dim";
+    if (r && r.side === k && st !== "idle" && st !== "live") c += " sung";
+    if (!(r && r.side === k)) os[k].style.removeProperty("--p");
+    os[k].className = c;
+  }
+}
+// 노래 부르는 동안 낱말이 나오는 구간은 원곡 보컬(멜로디)을 0으로: 정답이 새지 않게(반주는 그대로)
+function duckWins() {
+  const w = QUIZ.items.map((q) => q.duck.slice()).sort((a, b) => a[0] - b[0]), out = [];
+  for (const x of w) { const l = out.at(-1); if (l && x[0] <= l[1] + 0.05) l[1] = Math.max(l[1], x[1]); else out.push(x); }
+  return out;
+}
+function scheduleDuck(param, vol, base, nowT, wins) { // base = 곡 0초의 오디오 시각, nowT = 지금 곡 시각
+  param.cancelScheduledValues(0);
+  param.setValueAtTime(vol, 0);
+  for (const [a, b] of wins) {
+    if (b <= nowT) continue;
+    if (a <= nowT) param.setValueAtTime(0, base + nowT);
+    else { param.setValueAtTime(vol, base + a - 0.02); param.linearRampToValueAtTime(0, base + a); }
+    param.setValueAtTime(0, base + b); param.linearRampToValueAtTime(vol, base + b + 0.03);
+  }
+}
+function applyGuide(nowT) { // 원곡 보컬 크기 + 퀴즈 구간 0 (악기 멜로디는 곡 음만 알려 줄 뿐 정답 낱말을 말하지 않으니 퀴즈 구간에도 그대로 둔다)
+  const g = audio.guideGain; if (!g) return;
+  if (quizActive()) scheduleDuck(g.gain, vocalVol(), audio.t0, nowT, duckWins());
+  else g.gain.value = vocalVol();
+}
+// ---------- 멜로디 가이드: 없음 · 악기 · 원곡 보컬 ----------
+const vocalVol = () => (CFG.melodyMode === "vocal" ? CFG.guideVocalVolume : 0);
+const melodyOn = () => CFG.melodyMode === "instrument" && !!bars && NJ && !!audio.buf.mr;
+function stopMelody() { const m = audio.melody; audio.melody = null; if (!m) return; for (const n of m.nodes) { try { n.stop(); } catch (e) {} } try { m.master.disconnect(); } catch (e) {} }
+function startMelody(fromT) { // fromT = 곡 시각(초). 이 시각부터의 음을 걸어 둔다
+  stopMelody();
+  if (!melodyOn()) return;
+  audio.melody = scheduleMelody(audio.ctx, audio.ctx.destination, melodyNotes(bars, NJ.shift || 0), { base: audio.t0, fromT, gain: melodyGain(NJ.mrRms, CFG.melodyLevel || 1) });
+}
+function applyMelody() { // 환경설정에서 바꾼 즉시 반영: 재생 중이면 지금 오디오 위치부터 다시 걸음
+  stopMelody();
+  if (audio.playing && !audio.paused) startMelody(audio.ctx.currentTime - audio.t0 + 0.02);
+  applyGuide(songTime());
+}
+// 음성 인식(브라우저 안 SpeechRecognition): 글을 받은 곡 시각을 같이 적어 둔다. 끊기면 다시 켠다.
+function recogStart() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { QUIZ.state = "none"; return; }
+  if (QUIZ.recog || QUIZ.state === "denied") return;
+  QUIZ.wanted = true;
+  let r;
+  try { r = new SR(); } catch (e) { QUIZ.state = "none"; return; }
+  r.lang = "ko-KR"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
+  r.onstart = () => { QUIZ.state = "on"; QUIZ.errs = 0; };
+  r.onresult = (e) => {
+    const t = songTime();
+    for (let i = e.resultIndex; i < e.results.length; i++) for (let k = 0; k < e.results[i].length; k++) QUIZ.heard.push({ t, text: e.results[i][k].transcript, final: e.results[i].isFinal });
+    quizLive(t);
+  };
+  r.onerror = (e) => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") { QUIZ.state = "denied"; QUIZ.wanted = false; popup("음성 인식을 쓸 수 없어요", "보기를 눌러 고르거나 1(왼쪽)·2(오른쪽) 키로 고르세요", 4); }
+    else if (e.error === "network" && ++QUIZ.errs >= 4) { QUIZ.state = "denied"; QUIZ.wanted = false; popup("음성 인식 연결 안 됨", "인터넷이 필요해요. 보기를 눌러 고르거나 1·2 키를 쓰세요", 4); }
+  };
+  r.onend = () => { if (QUIZ.recog === r) QUIZ.recog = null; if (QUIZ.wanted && M.state === "song" && audio.playing) setTimeout(() => QUIZ.wanted && recogStart(), 250); };
+  QUIZ.recog = r;
+  try { r.start(); } catch (e) { QUIZ.recog = null; }
+}
+function recogStop() {
+  QUIZ.wanted = false;
+  const r = QUIZ.recog; QUIZ.recog = null;
+  if (r) { r.onend = null; try { r.abort(); } catch (e) {} }
+  if (QUIZ.state === "on") QUIZ.state = "off";
+}
+
 // ---------- 그리기 ----------
 function render(t) {
   const end = SONG.end;
@@ -567,6 +817,7 @@ function render(t) {
       else break;
     }
     le.fill.style.clipPath = `inset(-40% ${Math.max(0, le.korW - x)}px -40% -20px)`;
+    if (le.q) quizPaint(le, t);
   }
   // 가사 들어가기 전 카운트다운: 숫자 3·2·1(기본) 또는 점 4개
   const cdStyle = CFG.lyrics.countdown || (CFG.lyrics.countdownDots ? "dots" : "off");
@@ -588,7 +839,9 @@ function render(t) {
   if (num) { const sp = cnt.firstElementChild, tx = String(num); if (sp.textContent !== tx) sp.textContent = tx; }
 
   drawLane(t);
-  $("#livescore .num").textContent = String(scorer.liveScore).padStart(2, "0");
+  let live = scorer.liveScore;
+  if (QUIZ.items.length) { const st = quizStats(t); $("#livescore .qt").textContent = `퀴즈 ${st.correct}/${st.judged}`; if (st.judged) live = Math.round(0.5 * live + 0.5 * (100 * st.correct) / st.judged); } // 라이브 채점: 판정된 문제까지 바로 반영
+  $("#livescore .num").textContent = String(live).padStart(2, "0");
   const laneOn = t < end && !titleOn && notes.length > 0; // 보컬 없이 넣은 내 노래: 음정 막대·점수 없음
   $("#livescore").style.visibility = laneOn ? "visible" : "hidden";
   $("#lane").style.visibility = laneOn ? "visible" : "hidden";
@@ -596,8 +849,122 @@ function render(t) {
   renderScore(notes.length ? t - end : -1);
 }
 
+// ---------- 악보 가이드 (노래방 기계처럼 음표 블록 + 음절 글자) ----------
+// 블록 = 가사 음절 하나(notes.json). 오른쪽에서 왼쪽으로 흘러 지금 선(왼쪽 25%)을 지나는 순간이 그 음절을 부르는 때.
+// 안 부른 블록은 밝은 바탕에 남색 글자, 지금 선에 걸린 블록은 분홍 테두리로 빛남, 지나간 부분은 맞힌 칸만 분홍으로 채워짐(점수 피드백).
+const BAR_FONT = '"BHS", "NotoKR", "Noto Sans KR", sans-serif';
+function drawGuide(t) {
+  const c = $("#lane"), g = c.getContext("2d");
+  const w = c.width, h = c.height, s = L.s;
+  g.clearRect(0, 0, w, h);
+  const bgG = g.createLinearGradient(0, 0, 0, h);
+  bgG.addColorStop(0, "rgba(6,14,60,0.58)"); bgG.addColorStop(1, "rgba(4,10,40,0.46)");
+  g.fillStyle = bgG; g.fillRect(0, 0, w, h);
+  g.fillStyle = "rgba(120,195,255,0.75)";
+  g.fillRect(0, 0, w, Math.max(2, 2 * s)); g.fillRect(0, h - Math.max(2, 2 * s), w, Math.max(2, 2 * s));
+  const pl = L.land ? CFG.pitchLane.landscape : CFG.pitchLane.portrait;
+  const secs = pl.seconds || CFG.pitchLane.secondsVisible;
+  const pps = w / secs, nowX = w * CFG.pitchLane.nowLine;
+  const X = (tt) => nowX + (tt - t) * pps;
+  const t0 = t - nowX / pps, t1 = t + (w - nowX) / pps;
+  const { lo, hi } = NJ;
+  const bh = Math.max(30 * s, Math.min(h * 0.27, pl.barHeight ? pl.barHeight * s : 1e9)); // 블록 높이
+  const pad = Math.max(4 * s, h * 0.05);
+  const y = (m) => pad + bh / 2 + (h - 2 * pad - bh) * (1 - (Math.max(lo, Math.min(hi, m)) - lo) / (hi - lo));
+  // 반음 줄(옅게)
+  g.lineWidth = 1; g.strokeStyle = "rgba(160,200,255,0.10)";
+  for (let m = Math.ceil(lo); m <= hi; m++) { const yy = Math.round(y(m)) + 0.5; g.beginPath(); g.moveTo(0, yy); g.lineTo(w, yy); g.stroke(); }
+  const color = CFG.lyrics.sungColor;
+  const rr = (x, yy, ww, hh) => { g.beginPath(); g.roundRect(x, yy - hh / 2, ww, hh, hh * 0.42); };
+  const GAP = 1.5 * s; // 이웃 블록과 살짝 떼어 또박또박
+  const tx = []; // 글자 나중에 그림(블록 위에)
+  for (const b of bars) {
+    if (b.end < t0 || b.start > t1) continue;
+    const tie = b.fl === 1; // 앞 음절에서 이어지는 음(글자 없음): 앞 블록에 붙여 그림
+    const x = X(b.start) + (tie ? -bh * 0.2 : GAP / 2), ww = Math.max(bh * 0.5, (b.end - b.start) * pps - (tie ? -bh * 0.2 + GAP / 2 : GAP)), yy = y(b.midi);
+    const cur = t >= b.start && t < b.end, past = t >= b.end, est = b.fl === 2;
+    rr(x, yy, ww, bh);
+    if (est) { g.fillStyle = "rgba(210,225,255,0.38)"; g.fill(); g.setLineDash([6 * s, 5 * s]); g.lineWidth = Math.max(1.5, 2 * s); g.strokeStyle = "rgba(225,240,255,0.7)"; g.stroke(); g.setLineDash([]); }
+    else if (past) { g.fillStyle = "rgba(185,205,235,0.34)"; g.fill(); g.lineWidth = Math.max(1.5, 2 * s); g.strokeStyle = "rgba(210,225,250,0.5)"; g.stroke(); }
+    else {
+      g.save(); g.shadowColor = cur ? color : "rgba(0,0,0,0.45)"; g.shadowBlur = (cur ? 16 : 6) * s; g.shadowOffsetY = cur ? 0 : 2 * s;
+      g.fillStyle = "#EEF6FF"; g.fill(); g.restore();
+      rr(x, yy, ww, bh); g.lineWidth = Math.max(2, (cur ? 4 : 2.5) * s); g.strokeStyle = cur ? color : "rgba(70,120,215,0.95)"; g.stroke();
+    }
+    // 지나간 부분: 맞힌 칸만 분홍으로 채움(지금 선 왼쪽만)
+    if (!est && (cur || past) && b.hit) {
+      g.save(); rr(x, yy, ww, bh); g.clip();
+      g.fillStyle = color;
+      let k = 0;
+      const lim = Math.min(b.hit.length, Math.max(0, Math.floor((t - b.start) / HOP)));
+      while (k < lim) {
+        if (b.hit[k] !== 2) { k++; continue; }
+        let j = k; while (j < lim && b.hit[j] === 2) j++;
+        g.fillRect(X(b.start) + k * HOP * pps - 1, yy - bh, (j - k) * HOP * pps + 2, bh * 2);
+        k = j;
+      }
+      g.restore();
+      if (cur) { rr(x, yy, ww, bh); g.lineWidth = Math.max(2, 4 * s); g.strokeStyle = "#fff"; g.stroke(); }
+    }
+    if (b.text) tx.push([b, x + ww / 2, yy, ww, past, est]);
+  }
+  // 글자: 블록 한가운데. 블록이 글자보다 좁으면 글자를 조금 줄임(최소 블록 높이의 절반)
+  g.textAlign = "center"; g.textBaseline = "middle";
+  let lastR = -1e9;
+  for (const [b, cx, yy, ww, past, est] of tx) {
+    let fs = Math.max(bh * 0.5, Math.min(bh * 0.74, ww * 0.95));
+    g.font = `${fs}px ${BAR_FONT}`;
+    const tw = g.measureText(b.text).width;
+    const ty = yy + fs * 0.07;
+    if (cx - tw / 2 < lastR - 2) { fs = Math.max(bh * 0.42, fs * 0.82); g.font = `${fs}px ${BAR_FONT}`; }
+    lastR = cx + g.measureText(b.text).width / 2;
+    g.lineJoin = "round"; g.lineWidth = Math.max(2, fs * 0.09);
+    if (past || est) { g.strokeStyle = "rgba(10,18,50,0.55)"; g.strokeText(b.text, cx, ty); g.fillStyle = "rgba(255,255,255,0.85)"; g.fillText(b.text, cx, ty); }
+    else { g.fillStyle = "#14264f"; g.fillText(b.text, cx, ty); }
+  }
+  g.textAlign = "start"; g.textBaseline = "alphabetic";
+  drawUserLine(g, t, t0, X, y, lo, hi, w, h, s);
+  // 지금 선
+  g.fillStyle = "rgba(255,255,255,0.7)";
+  g.fillRect(nowX - s, 0, Math.max(2, 2 * s), h);
+  g.fillStyle = "rgba(255,255,255,0.9)";
+  g.beginPath(); g.moveTo(nowX - 9 * s, 0); g.lineTo(nowX + 9 * s, 0); g.lineTo(nowX, 12 * s); g.closePath(); g.fill();
+  if (lastUserY !== null) {
+    g.beginPath(); g.arc(nowX, lastUserY, 10 * s, 0, Math.PI * 2);
+    g.fillStyle = color; g.shadowColor = color; g.shadowBlur = 16 * s; g.fill(); g.shadowBlur = 0;
+    g.lineWidth = 3 * s; g.strokeStyle = "#fff"; g.stroke();
+  }
+}
+let lastUserY = null;
+// 부른 음정 자취(지금까지만, 옥타브는 목표 음에 맞춰 접음). 악보 가이드·예전 음정 막대가 같이 씀
+function drawUserLine(g, t, t0, X, y, lo, hi, w, h, s) {
+  const color = CFG.lyrics.sungColor;
+  const fNow = Math.floor(t / HOP), fA = Math.max(0, Math.floor(t0 / HOP));
+  g.lineWidth = 5 * s; g.lineCap = "round"; g.lineJoin = "round";
+  g.strokeStyle = "rgba(255,255,255,0.95)"; g.shadowColor = color; g.shadowBlur = 10 * s;
+  g.beginPath();
+  let pen = false, lastY = null, lastFold = null, curY = null;
+  for (let f = fA; f <= fNow && f < totalFrames; f++) {
+    const u = userFrames[f];
+    if (Number.isNaN(u)) { pen = false; continue; }
+    const tg = scorer.target[f];
+    const ref = !Number.isNaN(tg) ? tg : (lastFold ?? (lo + hi) / 2);
+    let m = ref + foldDistance(u, ref);
+    m = Math.max(lo, Math.min(hi, m));
+    lastFold = m;
+    const xx = X(f * HOP), yy = y(m);
+    if (!pen || (lastY !== null && Math.abs(yy - lastY) > h * 0.35)) { g.moveTo(xx, yy); pen = true; } else g.lineTo(xx, yy);
+    lastY = yy;
+    if (f > fNow - 4) curY = yy;
+  }
+  g.stroke();
+  g.shadowBlur = 0;
+  lastUserY = curY;
+}
+
 function drawLane(t) {
   if (!CFG.pitchLane.enabled) return;
+  if (bars) return drawGuide(t);
   const c = $("#lane"), g = c.getContext("2d");
   const w = c.width, h = c.height, s = L.s;
   g.clearRect(0, 0, w, h);
@@ -680,7 +1047,7 @@ function renderScore(ts) {
   ss.style.visibility = "visible";
   ss.style.opacity = Math.min(1, ts / 0.25);
   const sc = CFG.scoreScreen;
-  if (scorePhase.final == null) scorePhase.final = scorer.score;
+  if (scorePhase.final == null) scorePhase.final = finalScore();
   const final = scorePhase.final;
   if (!MANUAL && !scorePhase.scheduled && audio.playing) scheduleScoreAudio(ts, final);
   drawNeon(ts);
@@ -706,6 +1073,9 @@ function renderScore(ts) {
   $(".msg .l1", ss).textContent = m.line1; $(".msg .l2", ss).textContent = m.line2;
   const tk = sc.ticker;
   $(".ticker", ss).style.visibility = showMsg && tk.enabled && final >= tk.minScore ? "visible" : "hidden";
+  const ql = $(".qline", ss), qst = quizStats(Infinity);
+  ql.style.visibility = showMsg && QUIZ.items.length && qst.total ? "visible" : "hidden";
+  if (QUIZ.items.length) ql.textContent = `음정 ${scorer.score} · 퀴즈 ${qst.correct}/${qst.total}`;
 }
 
 function scheduleScoreAudio(ts, final) {
@@ -809,6 +1179,7 @@ function loop() {
   if (M.state === "song") {
     const t = songTime();
     micStep(t);
+    if (quizActive()) { quizTick(t); if (QUIZ.recog && t > SONG.end) recogStop(); }
     render(t);
     if (audio.playing && !audio.paused && t > SONG.end + (notes.length ? CFG.machine.scoreHoldSeconds : 0.8)) finishSong();
   }
@@ -847,6 +1218,7 @@ function flash(label, entry, secs = 2.5) {
 function popup(head, body, secs = 2.2, chip) { M.popup = { head, body, chip, until: secs ? performance.now() / 1000 + secs : 0 }; }
 
 function goIdle() {
+  recogStop();
   M.state = "idle"; M.current = null;
   stopSources(); audio.playing = false; audio.paused = false; audio.pausedAt = 0;
   setBackground(CFG.machine.idleBackground || CFG.background);
@@ -860,7 +1232,7 @@ async function startSong(entry) {
   if (M.busy) return;
   M.busy = true; M.input = ""; closeSearch();
   try {
-    if (M.state === "song") { stopRecording(true); stopSources(); audio.playing = false; }
+    if (M.state === "song") { stopRecording(true); stopSources(); audio.playing = false; recogStop(); }
     const slow = setTimeout(() => popup("곡 준비 중", "잠시만 기다려 주세요", 0), 250);
     await loadSong(entry.id);
     clearTimeout(slow); M.popup = null;
@@ -951,7 +1323,8 @@ function popupAct(act) {
 }
 
 // ---------- 환경설정 (분류 → 항목 → 값) ----------
-const GUIDE = [["없음", 0], ["작게", 0.12], ["표준", 0.3], ["크게", 0.6]];
+const MELODY = [["없음", "none"], ["악기", "instrument"], ["원곡 보컬 작게", "vocal", 0.12], ["원곡 보컬 표준", "vocal", 0.3], ["원곡 보컬 크게", "vocal", 0.6]]; // 멜로디 가이드 고르기
+const SYNCS = [-100, -50, 0, 50, 100, 150, 200, 250, 300, 400];
 const short = (s, n = 22) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 function settingsModel() {
   return [
@@ -963,8 +1336,15 @@ function settingsModel() {
       { name: "마이크", values: () => ["기본", ...micDevices.map((d, i) => short(d.label || `마이크 ${i + 1}`))],
         get: () => { const i = micDevices.findIndex((d) => d.deviceId === micId); return i < 0 ? "기본" : short(micDevices[i].label || `마이크 ${i + 1}`); },
         set: async (v, i) => { micId = i ? micDevices[i - 1].deviceId : ""; if (mic) { mic.stream.getTracks().forEach((t) => t.stop()); mic = null; await openMic(); } } },
-      { name: "멜로디", values: () => GUIDE.map((g) => g[0]), get: () => GUIDE.reduce((b, g) => (Math.abs(g[1] - CFG.guideVocalVolume) < Math.abs(b[1] - CFG.guideVocalVolume) ? g : b))[0],
-        set: (v, i) => { CFG.guideVocalVolume = GUIDE[i][1]; if (audio.guideGain) audio.guideGain.gain.value = CFG.guideVocalVolume; }, note: "원곡 보컬을 같이 틀기" },
+      { name: "멜로디", values: () => MELODY.map((g) => g[0]), get: () => (CFG.melodyMode === "none" ? "없음" : CFG.melodyMode === "instrument" ? "악기" : MELODY.slice(2).reduce((b, g) => (Math.abs(g[2] - CFG.guideVocalVolume) < Math.abs(b[2] - CFG.guideVocalVolume) ? g : b))[0]),
+        set: (v, i) => { const g = MELODY[i]; CFG.melodyMode = g[1]; if (g[1] === "vocal") CFG.guideVocalVolume = g[2]; try { localStorage.setItem("aplus.melody", g[1] === "vocal" ? `vocal:${g[2]}` : g[1]); } catch (e) {} applyMelody(); },
+        note: () => (bars ? "악기 = 반주 위에 멜로디를 피아노 소리로 들려줘요(기본). 원곡 보컬 = 원래 노래를 작게 같이 틀어요" : "이 곡은 악보 가이드가 없어 악기 멜로디를 쓸 수 없어요(원곡 보컬만)") },
+      { name: "소리 지연 보정", values: () => SYNCS.map((x) => (x ? `${x > 0 ? "+" : "−"}${Math.abs(x)}ms` : "0ms")), get: () => (SYNC_MS ? `${SYNC_MS > 0 ? "+" : "−"}${Math.abs(SYNC_MS)}ms` : "0ms"),
+        set: (v, i) => { SYNC_MS = SYNCS[i]; try { localStorage.setItem("aplus.sync", String(SYNC_MS)); } catch (e) {} if (audio.playing) audio.outLat = audio.outLatDev + SYNC_MS / 1000; },
+        note: "화면(가사·악보)이 들리는 소리보다 빠르면 +, 느리면 −. 블루투스 이어폰·스피커는 소리가 늦게 나와서 +100~+250ms가 필요할 수 있어요" },
+      { name: "퀴즈 모드", values: () => ["끄기", "켜기"], get: () => (QUIZ.on ? "켜기" : "끄기"),
+        set: (v) => { QUIZ.on = v === "켜기"; try { localStorage.setItem("aplus.quiz", QUIZ.on ? "1" : "0"); } catch (e) {} if (M.state === "song") popup("퀴즈 모드", "다음 곡부터 적용돼요", 2.2); },
+        note: "가사 속 용어를 두 보기 중 맞는 쪽으로 불러야 점수가 올라가요" },
       { name: "마이크 입력", meter: true },
     ] },
     { name: "녹음", items: [
@@ -977,7 +1357,7 @@ function settingsModel() {
       { name: "녹음 소리", values: () => ["켜기", "끄기"], get: () => (takeAudible ? "켜기" : "끄기"), set: (v) => { takeAudible = v === "켜기"; } },
     ] },
     { name: "내 노래", items: [
-      { name: "노래 추가", action: openMaker, note: () => "곡 파일(Flow Music 스템 zip, 반주·보컬, 원곡)과 가사로 내 노래를 만들어요. 이 기기 브라우저에만 저장돼요 (Enter)" },
+      { name: "노래 추가", action: openMaker, note: () => "AI 작곡 앱에서 받은 곡 파일과 가사로 내 노래를 만들어요. 퀴즈도 넣을 수 있어요. 이 기기에만 저장돼요 (Enter)" },
       { name: "내 노래 지우기", values: () => { const m = CATALOG.filter((c) => c.mine); return m.length ? ["지울 곡 고르기", ...m.map((c) => short(`${c.no} ${c.title}`, 26))] : ["넣은 곡이 없어요"]; },
         get: () => (CATALOG.some((c) => c.mine) ? "지울 곡 고르기" : "넣은 곡이 없어요"),
         set: (v, i) => { if (!i) return; const c = CATALOG.filter((x) => x.mine)[i - 1]; if (!c) return;
@@ -1044,6 +1424,7 @@ async function seekManual(t) {
   if (t < SONG.end) scorePhase = { scheduled: true, final: null };
   let mv = { bar: CFG.machine.nowBarDuringSong && t < SONG.end ? { label: "현재곡", no: M.current.no, title: M.current.title, artist: M.current.artist } : null, brand: t < SONG.end, queue: 0 }, songOn = true;
   if (t < 0 && INTRO) { const iv = introView(t); mv = iv.v; songOn = iv.song; }
+  if (quizActive()) quizTick(t);
   $("#songview").style.display = songOn ? "" : "none";
   renderMachine(mv);
   const bg = $("#bg");
@@ -1107,6 +1488,14 @@ function bindUI() {
     try { const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); } catch (e) {}
   };
   for (const ev of ["pointerdown", "touchend", "keydown"]) addEventListener(ev, unlock, true);
+  // 퀴즈 보기 누르기 = 그 보기로 답함 (일시정지 눌림으로 안 넘어가게 여기서 끊음)
+  $("#lyrics").addEventListener("click", (e) => {
+    const o = e.target.closest(".qo");
+    if (!o) return;
+    e.stopPropagation();
+    const le = lineEls.find((x) => x.el === o.closest(".line"));
+    if (le?.q) quizPick(le.q, Number(o.dataset.k), songTime());
+  });
   $("#popup").addEventListener("click", (e) => {
     e.stopPropagation();
     const act = e.target.closest("[data-act]")?.dataset.act;
@@ -1130,7 +1519,7 @@ function bindUI() {
   });
   $("#takeFile").onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
-    takeName = f.name; takeSong = takeSongOf(f.name); takeOffset = 0;
+    takeName = f.name; takeSong = takeSongOf(f.name); takeOffset = 0; QUIZ.picks = null;
     takeBuf = await audio.ctx.decodeAudioData(await f.arrayBuffer());
     mode = "replay";
     await prepareTake();
@@ -1171,6 +1560,7 @@ function bindUI() {
       return;
     }
     if (isMenuKey(e)) { e.preventDefault(); return openSettings(); }
+    if (M.state === "song" && quizActive() && (e.key === "1" || e.key === "2") && quizKey(Number(e.key) - 1)) return; // 퀴즈: 1 = A(위) 보기, 2 = B(아래) 보기
     if (/^[0-9]$/.test(e.key)) { pressDigit(e.key); return; }
     if (e.key === "Backspace") { M.input = M.input.slice(0, -1); M.inputAt = performance.now() / 1000; return; }
     if (e.key === "Enter") { e.preventDefault(); if (M.state === "song" && audio.paused && !M.input) togglePause(); else pressStart(); return; }
@@ -1190,13 +1580,14 @@ function bindUI() {
   navigator.mediaDevices?.enumerateDevices().then((d) => { micDevices = d.filter((x) => x.kind === "audioinput" && x.deviceId !== "default" && x.deviceId !== "communications"); }).catch(() => {});
 }
 
+window.__quizHear = (text) => { const t = songTime(); QUIZ.heard.push({ t, text: String(text), final: true }); if (mode === "live") quizLive(t); return QUIZ.heard.length; }; // 시험용: 지금 곡 시각에 이 글을 인식한 것처럼
 window.karaoke = {
   ready: null,
   seek: (t) => seekManual(t),
   get score() { return scorer && scorer.score; },
   get song() { return SONG; },
   get notes() { return notes; },
-  get machine() { return { state: M.state, input: M.input, queue: M.queue.map((q) => q.no), search: M.search, current: M.current?.no, settings: ST.open ? { ...ST } : null, paused: audio.paused, mode, guide: CFG.guideVocalVolume, aspect: ASPECT }; },
+  get machine() { return { state: M.state, input: M.input, queue: M.queue.map((q) => q.no), search: M.search, current: M.current?.no, settings: ST.open ? { ...ST } : null, paused: audio.paused, mode, guide: vocalVol(), melody: CFG.melodyMode, sync: SYNC_MS, aspect: ASPECT }; },
   key: (k) => dispatchEvent(new KeyboardEvent("keydown", { key: k, code: k === " " ? "Space" : "" })),
   get time() { return songTime(); },
   get ctx() { return audio.ctx; },
@@ -1206,6 +1597,33 @@ window.karaoke = {
   get countdown() { const c = $("#count"); return c.style.visibility === "visible" ? c.textContent : ""; },
   get choruses() { return chorusStarts(); },
   get scoreFrames() { return scorer ? { upto: scorer.upto, count: scorer.count } : null; },
+  get quiz() { // 시험용: 문제·판정·점수 한눈에
+    return { on: QUIZ.on, active: quizActive(), recog: QUIZ.state, heard: QUIZ.heard.length, stats: quizStats(Infinity), final: scorer ? finalScore(false) : null,
+      items: QUIZ.items.map((q) => ({ id: q.id, line: q.li, correct: q.correct, wrong: q.wrong, opts: q.opts, ws: q.ws, we: q.we, judgeAt: q.judgeAt, duck: q.duck, skipped: q.skipped, result: q.result })) };
+  },
+  hear: (text) => window.__quizHear(text),
+  get guideGain() { return audio.guideGain ? audio.guideGain.gain.value : null; }, // 시험용: 지금 멜로디(원곡 보컬) 이득
+  setGuide(v) { CFG.guideVocalVolume = v; if (v > 0) CFG.melodyMode = "vocal"; applyGuide(songTime()); },
+  get melody() { return { mode: CFG.melodyMode, on: melodyOn(), shift: NJ?.shift, notes: bars ? bars.length : 0, scheduled: audio.melody ? audio.melody.nodes.length : 0 }; },
+  async renderMelody(sr = 44100, unit = false) { // 렌더 도구용: 악기 멜로디만 한 곡 길이로 구워 16비트 모노 wav(base64)로
+    if (!bars) return null;
+    const n = Math.ceil(sr * (SONG.end + 1.5)), off = new OfflineAudioContext(1, n, sr);
+    scheduleMelody(off, off.destination, melodyNotes(bars, NJ.shift || 0), { base: 0, fromT: 0, gain: unit ? 1 : melodyGain(NJ.mrRms, CFG.melodyLevel || 1) });
+    const d = (await off.startRendering()).getChannelData(0), pcm = new Int16Array(n);
+    for (let i = 0; i < n; i++) pcm[i] = Math.max(-32767, Math.min(32767, Math.round(d[i] * 32767)));
+    let bin = ""; const u8 = new Uint8Array(pcm.buffer); for (let i = 0; i < u8.length; i += 32768) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 32768));
+    return { sr, b64: btoa(bin), mrRms: NJ.mrRms, gain: unit ? 1 : melodyGain(NJ.mrRms, CFG.melodyLevel || 1), active: bars.filter((b) => b.fl !== 2).map((b) => [b.start, b.end]) };
+  },
+  async duckTest(vol = 0.6) { // 원곡 보컬에 곡 안의 보컬 줄이기를 그대로 입혀 소리 크기를 잼(OfflineAudioContext)
+    const buf = audio.buf.vocal, sr = buf.sampleRate;
+    const off = new OfflineAudioContext(1, Math.ceil(sr * buf.duration), sr);
+    const s = off.createBufferSource(), g = off.createGain();
+    s.buffer = buf; g.gain.value = vol; s.connect(g).connect(off.destination); s.start(0);
+    scheduleDuck(g.gain, vol, 0, 0, duckWins());
+    const d = (await off.startRendering()).getChannelData(0);
+    const rms = (a, b) => { const i0 = Math.max(0, Math.floor(a * sr)), i1 = Math.min(d.length, Math.floor(b * sr)); let x = 0; for (let i = i0; i < i1; i++) x += d[i] * d[i]; return Math.sqrt(x / Math.max(1, i1 - i0)); };
+    return QUIZ.items.map((q) => ({ id: q.id, word: [q.ws, q.we], duck: q.duck, inside: rms(q.ws, q.we), before: rms(q.ws - 0.6, q.ws - 0.2), after: rms(q.duck[1] + 0.05, q.duck[1] + 0.45) }));
+  },
   setUserFrames(fn) { for (let f = 0; f < totalFrames; f++) userFrames[f] = fn(f * HOP, scorer.target[f]); scorer.reset(); },
 };
 // 홈 화면 앱(PWA): 부른 곡은 기기에 남겨 둠. 렌더(한 장씩)·파일로 열 때는 안 씀
