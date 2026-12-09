@@ -10,7 +10,7 @@
 <g font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Segoe UI',sans-serif">
 <text x="64" y="62" font-size="22" font-weight="700" fill="#FFEE4D" letter-spacing="1">공부한 걸 노래로 부르는 브라우저 노래방</text>
 <text x="60" y="152" font-size="88" font-weight="900" fill="#FFFFFF">에쁠노래방</text>
-<text x="64" y="196" font-size="26" fill="#D6DBFF">마이크로 부르면 음정 막대와 실시간 점수가 나와요</text>
+<text x="64" y="196" font-size="26" fill="#D6DBFF">가사 속 용어를 맞게 불러야 점수가 올라가요</text>
 <g transform="translate(900 52)">
 <rect width="236" height="112" rx="20" fill="#0C1242" fill-opacity=".7" stroke="#FFA3FF" stroke-width="2"/>
 <text x="24" y="38" font-size="20" font-weight="700" fill="#FFA3FF">실시간 점수</text>

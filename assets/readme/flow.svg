@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="t d">
 <title id="t">부르는 순서</title>
-<desc id="d">1 곡 고르기, 2 부르기, 3 점수 순서. 곡 목록에서 고르고, 음정 막대를 보며 부르고, 점수에 따라 다른 멘트가 나온다.</desc>
+<desc id="d">1 곡 고르기, 2 부르기, 3 점수 순서. 곡 목록에서 고르고, 악보 블록을 따라 부르고, 점수에 따라 다른 멘트가 나온다.</desc>
 <rect width="1200" height="520" rx="26" fill="#0C1242"/>
 <g font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Segoe UI',sans-serif">
 <g transform="translate(36 40)"><rect width="352" height="440" rx="22" fill="#141B5E" stroke="#3B4BB8" stroke-width="2"/>
 <circle cx="44" cy="48" r="24" fill="#FFEE4D"/><text x="44" y="58" font-size="28" font-weight="900" fill="#0C1242" text-anchor="middle">1</text>
 <text x="86" y="58" font-size="32" font-weight="900" fill="#FFFFFF">곡 고르기</text>
-<rect x="24" y="96" width="304" height="54" rx="12" fill="#0C1242" fill-opacity="0.7"/><text x="40" y="131" font-size="20" font-weight="700" fill="#FFEE4D">51001</text><text x="108" y="131" font-size="20" fill="#FFFFFF">우리 사랑 필립스 곡선</text><rect x="24" y="162" width="304" height="54" rx="12" fill="#FFA3FF" fill-opacity="1"/><text x="40" y="197" font-size="20" font-weight="700" fill="#0C1242">52001</text><text x="108" y="197" font-size="20" fill="#0C1242">매몰비용</text><rect x="24" y="228" width="304" height="54" rx="12" fill="#0C1242" fill-opacity="0.7"/><text x="40" y="263" font-size="20" font-weight="700" fill="#FFEE4D">52008</text><text x="108" y="263" font-size="20" fill="#FFFFFF">보이지 않는 손</text><text x="24" y="330" font-size="22" fill="#D6DBFF">한 번 누르면 미리듣기,</text><text x="24" y="362" font-size="22" fill="#D6DBFF">한 번 더 누르면 시작해요</text>
+<rect x="24" y="96" width="304" height="54" rx="12" fill="#0C1242" fill-opacity="0.7"/><text x="40" y="131" font-size="20" font-weight="700" fill="#FFEE4D">51007</text><text x="108" y="131" font-size="20" fill="#FFFFFF">우리 사랑 필립스 곡선</text><rect x="24" y="162" width="304" height="54" rx="12" fill="#FFA3FF" fill-opacity="1"/><text x="40" y="197" font-size="20" font-weight="700" fill="#0C1242">52001</text><text x="108" y="197" font-size="20" fill="#0C1242">매몰비용</text><rect x="24" y="228" width="304" height="54" rx="12" fill="#0C1242" fill-opacity="0.7"/><text x="40" y="263" font-size="20" font-weight="700" fill="#FFEE4D">52008</text><text x="108" y="263" font-size="20" fill="#FFFFFF">보이지 않는 손</text><text x="24" y="330" font-size="22" fill="#D6DBFF">한 번 누르면 미리듣기,</text><text x="24" y="362" font-size="22" fill="#D6DBFF">한 번 더 누르면 시작해요</text>
 <text x="24" y="410" font-size="20" fill="#9AA4E8">번호 5자리로도 불러요</text></g><g transform="translate(424 40)"><rect width="352" height="440" rx="22" fill="#141B5E" stroke="#3B4BB8" stroke-width="2"/>
 <circle cx="44" cy="48" r="24" fill="#FFEE4D"/><text x="44" y="58" font-size="28" font-weight="900" fill="#0C1242" text-anchor="middle">2</text>
 <text x="86" y="58" font-size="32" font-weight="900" fill="#FFFFFF">부르기</text>
@@ -23,6 +23,6 @@
 <text x="176" y="214" font-size="20" fill="#FFA3FF" text-anchor="middle" visibility="hidden">.</text>
 <text x="24" y="270" font-size="30" font-weight="900" fill="#FFEE4D">와우!</text>
 <text x="24" y="306" font-size="22" fill="#FFFFFF">교수 하셔야겠는데요?</text>
-<text x="24" y="368" font-size="20" fill="#D6DBFF">90점 이상: 잘하시는군요!</text>
-<text x="24" y="404" font-size="20" fill="#D6DBFF">그 아래: 노래 부르셨어요?</text></g>
+<text x="24" y="368" font-size="20" fill="#D6DBFF">80점 넘으면: A+ 받으시겠어요!</text>
+<text x="24" y="404" font-size="20" fill="#D6DBFF">그 아래: 재수강 각인데요?</text></g>
 </g></svg>
