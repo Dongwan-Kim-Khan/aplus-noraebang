@@ -58,7 +58,11 @@ async function loadAudio(u) {
 function status(s) { $("#status").textContent = s; if (M.popup && M.popup.live) M.popup.body = s; }
 
 async function init() {
-  await Promise.all([document.fonts.load('128px "BHS"', "가a"), document.fonts.load('700 50px "NotoKR", "Noto Sans KR"', "가a"), document.fonts.load('300 50px "NotoKR", "Noto Sans KR"', "가a"), document.fonts.load('500 50px "NotoKR", "Noto Sans KR"', "가a"), document.fonts.load('700 50px "Teko"', "0123456789")]);
+  const boot = (s) => { window.__boot = s; }; // 첫 화면이 안 뜰 때 어느 단계에서 멈췄는지(splash.js가 보여 줌, 12/9 아이패드 검정 화면)
+  const upTo = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]); // 기기에 따라 안 끝나는 대기(글꼴·저장소)는 시간 제한
+  boot("글꼴");
+  await upTo(Promise.all([document.fonts.load('128px "BHS"', "가a"), document.fonts.load('700 50px "NotoKR", "Noto Sans KR"', "가a"), document.fonts.load('300 50px "NotoKR", "Noto Sans KR"', "가a"), document.fonts.load('500 50px "NotoKR", "Noto Sans KR"', "가a"), document.fonts.load('700 50px "Teko"', "0123456789")]), 4000);
+  boot("설정");
   CFG = await loadJSON("config.json");
   if (qs.get("force")) CFG.scoring.forceScore = Number(qs.get("force"));
   { // 퀴즈 모드 켜짐: 주소(?quiz=1·0) > 이 기기에 저장한 환경설정 > config.json
@@ -76,14 +80,18 @@ async function init() {
     CFG.melodyLevel = CFG.melody?.level ?? 1;
     SYNC_MS = qs.has("sync") ? Number(qs.get("sync")) || 0 : Number(sy) || 0;
   }
-  audio.ctx = new AudioContext({ latencyHint: "interactive" });
+  boot("소리 장치");
+  audio.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
+  boot("곡 목록");
   let songs = ["demo"];
   try { songs = (await loadJSON("songs/index.json")).songs; } catch (e) {}
   // 곡 목록(번호·제목·가수): 각 곡 song.json에서
   CATALOG = (await Promise.all(songs.map(async (id) => {
     try { const j = await loadJSON(`songs/${id}/song.json`); return { id, no: String(j.number || ""), title: j.title, artist: j.artist || "", preview: j.preview ? `songs/${id}/${j.preview}` : null }; } catch (e) { return null; }
   }))).filter(Boolean);
-  try { for (const r of await listMySongs()) CATALOG.push(mineEntry(r)); } catch (e) { console.warn("내 노래를 못 읽음", e); }
+  boot("내 노래");
+  try { for (const r of (await upTo(listMySongs(), 3000)) || []) CATALOG.push(mineEntry(r)); } catch (e) { console.warn("내 노래를 못 읽음", e); }
+  boot("화면");
   sortCatalog();
   const songId = qs.get("song") || CFG.defaultSong;
   mode = qs.get("mode") || "live";
@@ -114,6 +122,7 @@ async function init() {
     M.state = "song"; M.current = CATALOG.find((c) => c.id === songId) || { id: songId, no: String(SONG.number || ""), title: SONG.title, artist: SONG.artist };
     await seekManual(Number(qs.get("t") || 0));
   } else { goIdle(); requestAnimationFrame(loop); }
+  boot("ok");
 }
 
 // 내 노래(이 기기에 저장한 곡) → 곡 목록 한 줄

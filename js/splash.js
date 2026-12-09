@@ -20,3 +20,20 @@ if (el) {
     addEventListener("keydown", hide, { capture: true, once: true });
   }
 }
+
+// 첫 화면이 안 뜰 때 원인을 화면에 보여 줌(12/9 아이패드 검정 화면): 오류가 나거나 8초 넘게 준비가 안 끝나면 아래에 작은 빨간 상자
+(() => {
+  if (qs.get("clock") === "manual") return;
+  let box = null;
+  const show = (msg) => {
+    if (!box) {
+      box = document.createElement("div");
+      box.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:10000;background:rgba(160,20,40,.92);color:#fff;font:13px/1.4 -apple-system,sans-serif;padding:8px 10px;border-radius:8px;white-space:pre-wrap;word-break:break-all;max-height:40vh;overflow:auto";
+      document.body.appendChild(box);
+    }
+    box.textContent = (box.textContent ? box.textContent + "\n" : "앱 오류 — 이 화면을 캡처해서 보내 주세요\n") + msg;
+  };
+  addEventListener("error", (e) => show(`${e.message} @ ${(e.filename || "").split("/").pop()}:${e.lineno}:${e.colno}`));
+  addEventListener("unhandledrejection", (e) => show("약속 실패: " + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
+  setTimeout(() => { if (window.__boot !== "ok") show(`8초가 지나도 준비가 안 끝남 — 멈춘 단계: ${window.__boot || "시작 전(main.js 못 읽음)"} · ${navigator.userAgent}`); }, 8000);
+})();

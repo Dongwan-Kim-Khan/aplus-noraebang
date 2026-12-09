@@ -9,7 +9,7 @@ html, body { touch-action: manipulation; -webkit-user-select: none; user-select:
 body { font-family: "NotoKR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
 body.hidecursor { cursor: none; }
 
-#stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #000; }
+#stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #33358a 0%, #1d236a 38%, #0C1242 75%); } /* 배경 영상이 안 돌아도(저전력 모드 등) 검정 대신 남색 */
 #stage > * { position: absolute; }
 #bg { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
 #dim { inset: 0; background: #000; opacity: 0; }
