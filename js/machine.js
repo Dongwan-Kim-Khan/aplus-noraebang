@@ -27,6 +27,7 @@ export function layoutMachine(W, H, appName) {
   // 세로 화면은 곡 줄이 좁아서 앱 이름을 줄 아래로
   px(brand, { right: (land ? 110 : 30) * sx, top: (land ? 82 : 160) * k, fontSize: 40 * k, gap: 10 * k + "px" });
   px($(".mark", brand), { width: 62 * k, height: 62 * k, fontSize: 36 * k });
+  px($("#home"), { left: 0, top: 0, width: W, height: H, fontSize: Math.min(W, H) / 1080 * 40 }); // 대기 화면 = 로고 첫 화면(12/9)
   px($("#queuechip"), { right: (land ? 110 : 30) * sx, top: (land ? 150 : 236) * k, fontSize: 30 * k, padding: `${4 * k}px ${14 * k}px`, borderRadius: 6 * k + "px" });
 
   // 안내 상자: x540~1357, y323~612, 머리 82
@@ -76,7 +77,8 @@ export function renderMachine(v) {
     $(".ar", bar).textContent = b.artist ? "- " + b.artist : "";
     $(".ti", bar).classList.toggle("warn", !!b.warn);
   } else bar.style.visibility = "hidden";
-  $("#brand").style.visibility = v.brand ? "visible" : "hidden";
+  $("#brand").style.visibility = v.brand && !v.home ? "visible" : "hidden";
+  $("#home").classList.toggle("on", !!v.home); // 곡 목록·설정이 닫힌 대기 화면 = 로고 화면
   $("#brand").classList.toggle("onbar", !!v.bar && G.land); // 흰 곡 줄 위에선 회색 글자
   const qc = $("#queuechip");
   qc.style.visibility = v.queue ? "visible" : "hidden";

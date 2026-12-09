@@ -285,3 +285,9 @@ body.hidecursor { cursor: none; }
 #splash.in img { opacity: 1; transform: none; }
 #splash.in p { opacity: .85; }
 #splash.out { opacity: 0; pointer-events: none; }
+/* 대기 화면 = 로고 첫 화면 (12/9 사용자: 노래찾기에서 취소하면 나오는 빈 화면이 로고 화면이어야). 처음 열 때 #splash와 같은 모양 */
+#home { display: none; flex-direction: column; align-items: center; justify-content: center; gap: .55em; background: radial-gradient(ellipse at 50% 45%, #33358a 0%, #1d236a 38%, #0C1242 75%); }
+#home.on { display: flex; }
+#home img { width: 11.5em; height: auto; }
+#home .sub { margin: 0; font-weight: 500; font-size: .8em; color: #d6dbff; opacity: .85; }
+#home .hint { margin: 1.2em 0 0; font-weight: 500; font-size: .62em; color: #aab3e6; padding: .35em 1.1em; border: 1px solid rgba(170,179,230,.45); border-radius: 2em; }

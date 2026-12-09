@@ -1230,6 +1230,7 @@ function machineView(now) {
   if (M.popup) v.popup = M.popup;
   if (M.search) { const rows = searchRows(); v.search = { rows, sel: M.search.sel, query: M.search.query, pv: !!PV.node && PV.id === rows[M.search.sel]?.id }; }
   if (ST.open) { v.settings = settingsView(); v.popup = M.popup && !M.popup.pause ? M.popup : null; }
+  v.home = M.state === "idle" && !M.search && !ST.open && !(maker && maker.isOpen()); // 노래찾기를 닫은 대기 화면 = 로고 첫 화면(12/9 사용자)
   return v;
 }
 function searchRows() {
