@@ -34,6 +34,7 @@ if (el) {
     box.textContent = (box.textContent ? box.textContent + "\n" : "앱 오류 — 이 화면을 캡처해서 보내 주세요\n") + msg;
   };
   addEventListener("error", (e) => show(`${e.message} @ ${(e.filename || "").split("/").pop()}:${e.lineno}:${e.colno}`));
-  addEventListener("unhandledrejection", (e) => show("약속 실패: " + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
+  addEventListener("unhandledrejection", (e) => show("약속 실패: " + (e.reason && e.reason.message ? `${e.reason.name || ""}: ${e.reason.message}
+${e.reason.stack || ""}` : String(e.reason))));
   setTimeout(() => { if (window.__boot !== "ok") show(`8초가 지나도 준비가 안 끝남 — 멈춘 단계: ${window.__boot || "시작 전(main.js 못 읽음)"} · ${navigator.userAgent}`); }, 8000);
 })();
