@@ -14,6 +14,7 @@ const qs = new URLSearchParams(location.search);
 const MANUAL = qs.get("clock") === "manual";
 const NO_BG = qs.get("bg") === "0"; // 배경 영상 없이 투명하게 (렌더 후 ffmpeg로 배경을 깔 때)
 const ASPECTS = { "16:9": [1920, 1080], "9:16": [1080, 1920], "4:5": [1080, 1350], "3:4": [1080, 1440], "1:1": [1080, 1080] };
+const IOS = /iP(ad|hone|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); // 아이패드는 맥처럼 보임
 const TOUCH = matchMedia("(pointer: coarse)").matches; // 아이패드·폰: 숨은 입력칸에 저절로 초점 주면 화면 자판이 튀어나옴
 // '화면 맞춤': 기기 화면 비율 그대로(아이패드 4:3, 폰 세로 등) — 가로면 너비 1920, 세로면 너비 1080 기준
 function autoSize() {
@@ -124,6 +125,15 @@ async function init() {
     await seekManual(Number(qs.get("t") || 0));
   } else { goIdle(); requestAnimationFrame(loop); }
   boot("ok");
+  if (qs.get("debug") === "1") { // 기기 진단(아이패드 소리 등): 왼쪽 위에 소리 장치·소리 세션·마이크 상태
+    const d = document.createElement("div");
+    d.style.cssText = "position:fixed;left:8px;top:8px;z-index:99999;background:rgba(0,0,0,.75);color:#fff;font:14px/1.4 monospace;padding:6px 10px;border-radius:8px;pointer-events:none;white-space:pre";
+    document.body.appendChild(d);
+    setInterval(() => { d.textContent = `소리 장치: ${audio.ctx?.state}  ${audio.ctx?.sampleRate}Hz
+소리 세션: ${navigator.audioSession ? navigator.audioSession.type : "없음"}
+마이크: ${mic ? "켜짐 " + micLevel.toFixed(3) : "꺼짐"}  듣기: ${LISTEN}
+아이패드: ${IOS}  t=${M.state === "song" ? songTime().toFixed(1) : "-"}`; }, 300);
+  }
 }
 
 // 내 노래(이 기기에 저장한 곡) → 곡 목록 한 줄
@@ -499,13 +509,14 @@ async function start(fromT = 0, { keepScore = false, countTo = null } = {}) {
   const ctx = audio.ctx;
   stopPreview();
   audio.countTo = countTo; // 점프해 들어간 줄: 그 줄 앞에서도 3·2·1
-  await ctx.resume();
-  if (audio.paused && ctx.state === "suspended") await ctx.resume();
+  if (ctx.state !== "running") await waitUpTo(ctx.resume(), 700); // 아이패드: 누름 밖이면 안 끝남 → 아래 needTap
   stopSources();
-  if (LISTEN) { /* 듣기: 마이크·녹음 없음 */ } else if (mode === "live") {
+  if (LISTEN) { audioSessionType("playback"); /* 듣기: 마이크·녹음 없음 */ } else if (mode === "live") {
     if (!mic) {
+      audioSessionType("play-and-record");
       // 마이크를 막았거나 없는 기기: 노래는 그대로 틀고 점수만 빠진다
-      try { await openMic(); } catch (e) { console.warn(e); if (!micWarned) { micWarned = true; popup("마이크를 쓸 수 없어요", "마이크를 허용하면 음정 막대와 점수가 나옵니다\n지금은 반주만 나와요", 4); } }
+      try { await openMic(); } catch (e) { console.warn(e); audioSessionType("playback"); if (!micWarned) { micWarned = true; popup("마이크를 쓸 수 없어요", IOS ? "주소창 왼쪽 '가가' → 웹 사이트 설정 → 마이크 → 허용\n지금은 반주만 나와요" : "마이크를 허용하면 음정 막대와 점수가 나옵니다\n지금은 반주만 나와요", 5); } }
+      if (ctx.state !== "running") await waitUpTo(ctx.resume(), 700); // 마이크를 열면 아이패드 소리 장치가 잠깐 멈출 수 있음
     }
     if (fromT === 0) { userFrames.fill(NaN); lastMicF = -1; startRecording(); }
   } else {
@@ -529,6 +540,28 @@ async function start(fromT = 0, { keepScore = false, countTo = null } = {}) {
   const bg = $("#bg");
   if (bg) { if (bg.duration) bg.currentTime = fromT % bg.duration; bg.play().catch(() => {}); }
   if (M.popup?.pause) M.popup = null;
+  needTap();
+}
+
+// ---------- 아이폰·아이패드 소리 (12/9: 아이패드에서 소리 안 남·마이크 권한 안 뜸) ----------
+// 1) 웹 오디오는 기본이 '주변 소리' 취급이라 무음 모드면 안 들림 → 소리 세션을 '재생'(마이크 쓸 땐 '재생+녹음')으로
+// 2) resume()은 손가락 누름 안에서만 풀림. 누름 밖에서 부르면 아이패드는 약속이 안 끝나 노래 시작(과 마이크 열기)이 멈췄음
+//    → 누름 순간에 바로 깨우고, 시작할 땐 기다림에 시간 제한, 그래도 잠겨 있으면 '화면을 눌러 소리 켜기'
+function audioSessionType(t) { try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) {} }
+function wakeAudio() { // 손가락 누름·클릭·키 처리 안에서 동기로 부를 것
+  const ctx = audio.ctx;
+  if (!ctx) return;
+  audioSessionType(mic ? "play-and-record" : "playback");
+  if (ctx.state !== "running") {
+    ctx.resume().catch(() => {});
+    try { const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); } catch (e) {}
+  }
+}
+const waitUpTo = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise((r) => setTimeout(r, ms))]);
+function needTap() { // 소리 장치가 아직 잠김: 다음 누름이 일시정지로 가지 않고 소리만 켜게
+  if (audio.ctx.state === "running") return;
+  audio.needTap = true;
+  M.popup = { head: "소리 켜기", body: "화면을 한 번 눌러 주세요", until: 0, tap: true };
 }
 
 function takeSongOf(name) { const m = /songs\/([^/]+)\//.exec(name) || /take_(.+?)_\d{8}_/.exec(name); return m ? m[1] : null; }
@@ -537,7 +570,7 @@ function togglePause() {
   const ctx = audio.ctx;
   if (M.state !== "song") return;
   if (!audio.playing && !audio.paused) return start(0);
-  if (audio.paused) { ctx.resume(); audio.paused = false; audio.playing = true; $("#bg")?.play(); rec && rec.state === "paused" && rec.resume(); if (M.popup?.pause) M.popup = null; }
+  if (audio.paused) { wakeAudio(); ctx.resume(); audio.paused = false; audio.playing = true; $("#bg")?.play(); rec && rec.state === "paused" && rec.resume(); if (M.popup?.pause) M.popup = null; }
   else { ctx.suspend(); audio.paused = true; $("#bg")?.pause(); rec && rec.state === "recording" && rec.pause(); M.popup = pausePopup(); }
 }
 
@@ -1212,6 +1245,7 @@ function touchSel(i) { if (!M.search) return; PV.touched = true; if (i != null) 
 function loop() {
   const now = performance.now() / 1000;
   syncPreview(now);
+  if (audio.needTap && audio.ctx.state === "running") { audio.needTap = false; if (M.popup?.tap) M.popup = null; }
   if (M.state === "song") {
     const t = songTime();
     micStep(t);
@@ -1267,6 +1301,7 @@ function goIdle() {
 // 시작 버튼: 이 곡을 지금 부른다 (부르는 중이면 끊고 바꿈 — 노래방 기계와 같음)
 async function startSong(entry, { listen = false } = {}) {
   if (M.busy) return;
+  wakeAudio(); // 누름 안(첫 await 전)
   LISTEN = listen;
   M.busy = true; M.input = ""; closeSearch();
   try {
@@ -1539,13 +1574,11 @@ function bindUI() {
     if (Math.abs(dy) > 60) { e.preventDefault(); searchPage(dy < 0 ? 1 : -1); }
   });
   // 아이폰·아이패드: 소리는 손가락으로 누른 그 순간에만 켤 수 있다 → 처음 누를 때 소리 장치를 깨워 둔다
-  const unlock = () => {
-    const ctx = audio.ctx;
-    if (!ctx || ctx.state === "running") return;
-    ctx.resume().catch(() => {});
-    try { const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); } catch (e) {}
+  const unlock = (e) => {
+    if (audio.needTap && e.type !== "keydown") { audio.needTap = false; audio.swallowClick = true; if (M.popup?.tap) M.popup = null; }
+    wakeAudio();
   };
-  for (const ev of ["pointerdown", "touchend", "keydown"]) addEventListener(ev, unlock, true);
+  for (const ev of ["pointerdown", "touchend", "click", "keydown"]) addEventListener(ev, unlock, true);
   // 퀴즈 보기 누르기 = 그 보기로 답함 (일시정지 눌림으로 안 넘어가게 여기서 끊음)
   $("#lyrics").addEventListener("click", (e) => {
     const o = e.target.closest(".qo");
@@ -1555,7 +1588,7 @@ function bindUI() {
     if (le?.q) quizPick(le.q, Number(o.dataset.k), songTime());
   });
   $("#popup").addEventListener("click", (e) => {
-    e.stopPropagation();
+    e.stopPropagation(); audio.swallowClick = false;
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (act) popupAct(act);
   });
@@ -1571,6 +1604,7 @@ function bindUI() {
   });
   // 빈 화면 누르기: 대기 화면이면 노래찾기, 부르는 중이면 일시정지, 점수 화면이면 넘기기
   $("#stage").addEventListener("click", () => {
+    if (audio.swallowClick) { audio.swallowClick = false; return; } // 소리 켜기 누름
     if (ST.open || maker.isOpen()) return;
     if (M.state === "idle" && !M.search) return openSearch();
     if (M.state === "song") { if (songTime() > SONG.end) finishSong(); else togglePause(); }
